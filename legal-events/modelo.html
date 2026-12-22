@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eventos Judiciais — dados fictícios</title>
+<style>
+  :root{--painel:rgba(19,30,44,.92);--faixa:#1E2E42;--borda:#22344A;--ouro:#E0B064;--creme:#F5E6C4;--texto:#D9DFE7;--texto2:#B8C4D2;--azul:#4FA3D9}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0A131E;overflow:hidden;font-family:"Segoe UI","Segoe UI Web",Selawik,"Fira Sans","Helvetica Neue",Arial,sans-serif}
+  #palco{position:absolute;width:1280px;height:720px;transform-origin:0 0;color:var(--texto);overflow:hidden;
+    background:radial-gradient(ellipse 60% 45% at 50% 52%, rgba(10,22,36,.9), transparent 70%),linear-gradient(180deg,#1A293B 0%,#142233 28%,#101D2B 62%,#0C1824 100%)}
+  .abs{position:absolute}
+  .pn{background:var(--painel);border-radius:9px;overflow:hidden;border:1px solid rgba(40,60,84,.55)}
+  .pn .cab{height:24px;background:var(--faixa);padding-left:9px;font-size:14px;line-height:24px;color:var(--texto2);letter-spacing:.2px;white-space:nowrap}
+  .pn .cab.peq{font-size:11px;height:21px;line-height:21px}
+  /* segmentações */
+  .slicer .cx{margin:6px 6px 0;height:25px;border:1px solid #E6E9ED;display:flex;align-items:center;justify-content:space-between;padding:0 5px 0 6px;font-size:13px;color:var(--texto);cursor:pointer;user-select:none}
+  .slicer .cx svg{width:16px;height:10px}
+  .slicer .cx.ativo{border-color:var(--ouro)}
+  .lista{position:absolute;z-index:20;background:#1B2A3D;border:1px solid #8C9AAA;max-height:300px;overflow:auto;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.5);color:var(--texto)}
+  .lista label{display:flex;align-items:center;gap:7px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .lista label:hover{background:#24384F}
+  .lista input{accent-color:var(--ouro);margin:0}
+  .lista .busca{position:sticky;top:0;background:#1B2A3D;padding:6px;border-bottom:1px solid var(--borda)}
+  .lista .busca input{width:100%;background:#142133;border:1px solid #445468;color:var(--texto);font:inherit;padding:3px 6px}
+  .datas{display:flex;justify-content:space-between;padding:8px 12px 0 16px;font-size:12px;color:var(--texto)}
+  .data{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .data svg{width:9px;height:9px}
+  .data input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+  .trilho{position:relative;height:30px;margin:6px 12px 0}
+  .trilho .linha{position:absolute;left:10px;right:2px;top:13px;height:3px;background:#fff;border-radius:2px}
+  .trilho .faixa-sel{position:absolute;top:13px;height:3px;background:var(--ouro)}
+  .trilho input{position:absolute;left:0;width:100%;top:0;height:30px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+  .trilho input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:25px;height:25px;border-radius:50%;background:#fff;border:2px solid var(--ouro);cursor:pointer}
+  .trilho input::-moz-range-thumb{pointer-events:auto;width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid var(--ouro);cursor:pointer}
+  /* cartões */
+  .cartao .v{text-align:center;font-size:16.5px;font-weight:600;color:#F2F4F7;margin-top:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px}
+  .cartao .v.ouro{color:var(--ouro)}
+  svg text{font-family:"Segoe UI","Fira Sans",Arial,sans-serif}
+  .apagado{opacity:.35}
+  /* tabela */
+  #tabela .rolo{position:absolute;left:8px;right:8px;top:26px;bottom:6px;overflow:auto;scrollbar-width:auto;scrollbar-color:#8A9099 #1A2636}
+  #tabela .rolo::-webkit-scrollbar{width:10px;height:10px}#tabela .rolo::-webkit-scrollbar-thumb{background:#8A9099;border-radius:5px}#tabela .rolo::-webkit-scrollbar-track{background:#1A2636}
+  table{border-collapse:collapse;font-size:12.4px;width:1400px;table-layout:fixed}
+  thead th{position:sticky;top:0;background:#162436;color:#E6EAEF;font-weight:400;text-align:left;padding:4px 6px 8px;border-bottom:1px solid #C6CACF;cursor:pointer;white-space:nowrap;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  thead th .seta{position:absolute;left:0;right:0;bottom:0;font-size:7px;line-height:7px;text-align:center}
+  tbody td{padding:0 6px;height:26px;color:#E6EAEF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  tbody tr:nth-child(odd) td{background:#142133}
+  tbody tr:nth-child(even) td{background:#192840}
+  tbody tr:hover td{background:#22364F}
+  td.az{color:var(--azul)} td.dir{text-align:right}
+  .dica{position:absolute;z-index:30;pointer-events:none;background:#1B2A3D;border:1px solid #8C9AAA;color:var(--texto);font-size:12.5px;padding:6px 9px;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap;display:none}
+  .rodape{position:absolute;left:470px;top:10px;font-size:10px;color:#5F7189}
+</style>
+</head>
+<body>
+<div id="palco">
+  <!-- marcas fictícias: no original, o logo do cliente e o do escritório -->
+  <svg class="abs" style="left:28px;top:12px" width="66" height="62" viewBox="0 0 66 62" aria-label="Cooperativa Exemplo">
+    <circle cx="33" cy="31" r="25" fill="none" stroke="#2BA6C8" stroke-width="6"/>
+    <path d="M10 22 A25 25 0 0 1 46 9" fill="none" stroke="#6CC24A" stroke-width="6"/>
+    <path d="M44 53 A25 25 0 0 0 58 30" fill="none" stroke="#F2A31B" stroke-width="6"/>
+    <path d="M33 16 L22 46 H28 L33 32 L38 46 H44 Z" fill="#9FB6CC"/>
+  </svg>
+  <div class="abs" style="left:182px;top:12px;line-height:.9;color:#fff;font-family:'Fira Sans','Segoe UI',sans-serif;text-align:center">
+    <div style="font-size:31px;font-weight:300;letter-spacing:-.6px">Escritório</div>
+    <div style="font-size:31px;font-weight:300;letter-spacing:-.6px">Exemplo</div>
+    <div style="font-size:8.5px;letter-spacing:5px;margin-top:7px;color:#C9D1DB">ADVOGADOS</div>
+  </div>
+  <div class="rodape">Dados fictícios · réplica do painel Power BI</div>
+  <div class="abs" style="left:1013px;top:7px;width:248px;text-align:center">
+    <div style="font-size:13px;color:#F2F4F7;margin-top:6px">Última Atualização:</div>
+    <div id="atual" style="font-size:19.5px;font-weight:600;color:var(--creme);margin-top:12px"></div>
+  </div>
+
+  <div id="slicers"></div>
+
+  <div class="abs pn cartao" style="left:21px;top:198px;width:343px;height:77px"><div class="cab peq">TOTAL DE PROCESSOS</div><div class="v" id="cTotal"></div></div>
+  <div class="abs pn cartao" style="left:388px;top:199px;width:437px;height:78px"><div class="cab peq">PROCESSO MAIS ANTIGO</div><div class="v" id="cAntigo"></div></div>
+  <div class="abs pn cartao" style="left:848px;top:198px;width:413px;height:77px"><div class="cab peq">MAIOR CONCENTRAÇÃO</div><div class="v ouro" id="cPonto"></div></div>
+
+  <div class="abs pn" id="rosca" style="left:23px;top:293px;width:556px;height:234px"><div class="cab">ESTADO ATUAL DO PROCESSO POR EVENTO</div><svg width="556" height="210" style="position:absolute;left:0;top:24px"></svg></div>
+  <div class="abs pn" id="colunas" style="left:651px;top:293px;width:610px;height:234px"><div class="cab" style="font-size:15px">IDADE DOS EVENTOS</div><svg width="610" height="210" style="position:absolute;left:0;top:24px"></svg></div>
+  <div class="abs pn" id="tabela" style="left:19px;top:552px;width:1240px;height:152px"><div class="cab" style="font-size:15px">ÚLTIMAS TRAMITAÇÕES</div>
+    <div class="rolo"><table><colgroup><col style="width:116px"><col style="width:186px"><col style="width:264px"><col style="width:126px"><col style="width:134px"><col style="width:132px"><col style="width:152px"><col style="width:150px"><col style="width:60px"><col style="width:300px"></colgroup><thead></thead><tbody></tbody></table></div></div>
+  <div class="dica" id="dica"></div>
+</div>
+
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const BASE = JSON.parse(document.getElementById('dados').textContent);
+const DADOS = BASE.linhas, DESC = BASE.descricoes;
+// TODAY() do DAX: a réplica usa a data da última atualização, para os números não mudarem com o dia em que é aberta
+const HOJE = new Date(BASE.atualizacao.slice(0,10) + 'T00:00:00');
+const diasAte = d => Math.round((HOJE - new Date(d + 'T00:00:00')) / 864e5);
+DADOS.forEach(r => { r.desc = DESC[r.ev]; const n = diasAte(r.d); r.dias = n;
+  r.faixa = n <= 30 ? '0-30 DIAS' : n <= 60 ? '31-60 DIAS' : n <= 90 ? '61-90 DIAS' : '90+ DIAS';   // coluna FAIXA_ATRASO
+  r.dataBR = r.d.slice(8)+'/'+r.d.slice(5,7)+'/'+r.d.slice(0,4); });
+const FAIXAS = ['0-30 DIAS','31-60 DIAS','61-90 DIAS','90+ DIAS'];
+const EVS = ['CD1','A2','CD2','CD3','RCA'], COR_EV = {CD1:'#5B8FE8', A2:'#E58FC0', CD2:'#8FD17A', CD3:'#E0B064', RCA:'#7DD3C0'};
+const palco = document.getElementById('palco'); let escala = 1;
+document.getElementById('atual').textContent = BASE.atualizacao.slice(8,10)+'/'+BASE.atualizacao.slice(5,7)+'/'+BASE.atualizacao.slice(0,4)+' '+BASE.atualizacao.slice(11);
+
+// ---------- segmentações ----------
+const uniq = c => [...new Set(DADOS.map(r=>r[c]))].sort((a,b)=>a.localeCompare(b,'pt'));
+const SL = [
+  {c:'ev',   rot:'EVENTO',               x:20,  y:84, w:139, h:90, vals:EVS},
+  {c:'coop', rot:'COOPERATIVA',          x:199, y:84, w:164, h:90, vals:uniq('coop')},
+  {c:'sub',  rot:'SUB CARTEIRA',         x:407, y:81, w:171, h:94, vals:uniq('sub')},
+  {c:'acao', rot:'AÇÃO',                 x:621, y:81, w:167, h:94, vals:uniq('acao')},
+  {c:'desc', rot:'DESCRIÇÃO DO EVENTO',  x:824, y:81, w:196, h:94, vals:uniq('desc')},
+];
+const filtros = {}; SL.forEach(s => filtros[s.c] = new Set());
+const seta = '<svg viewBox="0 0 16 10"><path d="M1 1l7 7 7-7" fill="none" stroke="#D9DFE7" stroke-width="1.5"/></svg>';
+const cal = '<svg viewBox="0 0 10 10"><rect x=".5" y="1.5" width="9" height="8" fill="none" stroke="#D9DFE7"/><path d="M.5 4h9M3 0v3M7 0v3" stroke="#D9DFE7"/><path d="M2 5.5h2v2H2zM6 5.5h2v2H6z" fill="#D9DFE7"/></svg>';
+const DIAS = []; for(let d = new Date(2026,0,2); d <= HOJE; d.setDate(d.getDate()+1)) DIAS.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+let ini = 0, fim = DIAS.indexOf('2026-08-03');   // período do PDF original
+document.getElementById('slicers').innerHTML = SL.map((s,i) => `<div class="abs pn slicer" style="left:${s.x}px;top:${s.y+(i>1?8:12)}px;width:${s.w}px;height:${s.h-(i>1?8:12)}px">
+    <div class="cab">${s.rot}</div><div class="cx" data-i="${i}"><span>Todos</span>${seta}</div></div>`).join('') +
+  `<div class="abs pn" style="left:1045px;top:96px;width:216px;height:82px"><div class="cab">DATA DE LANÇAMENTO</div>
+    <div class="datas"><label class="data"><span id="di"></span>${cal}<input type="date" id="i0"></label><label class="data"><span id="df"></span>${cal}<input type="date" id="i1"></label></div>
+    <div class="trilho"><div class="linha"></div><div class="faixa-sel" id="fsel"></div><input type="range" id="r0" min="0" max="${DIAS.length-1}"><input type="range" id="r1" min="0" max="${DIAS.length-1}"></div></div>`;
+[['i0'],['i1']].forEach(([id]) => { const i = document.getElementById(id); i.min = DIAS[0]; i.max = DIAS[DIAS.length-1]; });
+document.getElementById('r0').addEventListener('input', e => { ini = Math.min(+e.target.value, fim); atualizar(); });
+document.getElementById('r1').addEventListener('input', e => { fim = Math.max(+e.target.value, ini); atualizar(); });
+document.getElementById('i0').addEventListener('change', e => { const k = DIAS.indexOf(e.target.value); if(k>=0){ ini = Math.min(k, fim); atualizar(); } });
+document.getElementById('i1').addEventListener('change', e => { const k = DIAS.indexOf(e.target.value); if(k>=0){ fim = Math.max(k, ini); atualizar(); } });
+
+let listaAberta=null; const fechar=()=>{ if(listaAberta){listaAberta.remove(); listaAberta=null;} };
+document.addEventListener('click', e => { if(listaAberta && !listaAberta.contains(e.target)) fechar(); });
+document.querySelectorAll('.cx').forEach(cx => cx.addEventListener('click', e => { e.stopPropagation();
+  const ja = listaAberta && listaAberta.dataset.i===cx.dataset.i; fechar(); if(ja) return;
+  const s = SL[+cx.dataset.i], sel = filtros[s.c], el = document.createElement('div'); el.className='lista'; el.dataset.i=cx.dataset.i;
+  const r = cx.getBoundingClientRect(), b = palco.getBoundingClientRect();
+  el.style.left=((r.left-b.left)/escala)+'px'; el.style.top=((r.bottom-b.top)/escala+1)+'px'; el.style.minWidth=(r.width/escala)+'px';
+  el.innerHTML = (s.vals.length > 8 ? '<div class="busca"><input type="text" placeholder="Pesquisar"></div>' : '') +
+    '<label><input type="checkbox" data-v="__t"> Selecionar tudo</label>' + s.vals.map(v => `<label><input type="checkbox" data-v="${v}"> ${v}</label>`).join('');
+  palco.appendChild(el); listaAberta=el;
+  const sinc = () => el.querySelectorAll('input[type=checkbox]').forEach(i => i.checked = i.dataset.v==='__t' ? !sel.size : sel.has(i.dataset.v)); sinc();
+  el.addEventListener('change', ev => { if(ev.target.type!=='checkbox') return; const v=ev.target.dataset.v;
+    if(v==='__t') sel.clear(); else ev.target.checked?sel.add(v):sel.delete(v); if(sel.size===s.vals.length) sel.clear(); sinc(); atualizar(); });
+  const b2 = el.querySelector('.busca input'); if(b2) b2.addEventListener('input', () => { const q = b2.value.toLowerCase();
+    el.querySelectorAll('label').forEach(l => { const v = l.querySelector('input').dataset.v; l.style.display = v==='__t' || v.toLowerCase().includes(q) ? '' : 'none'; }); });
+}));
+
+let selEv = null, selFaixa = null;
+const linhas = ign => DADOS.filter(r => SL.every(s => !filtros[s.c].size || filtros[s.c].has(r[s.c])) &&
+  r.d >= DIAS[ini] && r.d <= DIAS[fim] && (ign==='ev' || !selEv || r.ev===selEv) && (ign==='faixa' || !selFaixa || r.faixa===selFaixa));
+
+function dicaEm(e, html){ const b=palco.getBoundingClientRect(), d=document.getElementById('dica'); d.style.display='block';
+  d.style.left=((e.clientX-b.left)/escala+14)+'px'; d.style.top=((e.clientY-b.top)/escala-44)+'px'; d.innerHTML=html; }
+const semDica = () => document.getElementById('dica').style.display='none';
+
+// ---------- medidas ----------
+// Processo Mais Antigo: maior DATEDIFF até hoje; com empate, o CONCATENATEX junta todos (por isso o texto corta no cartão)
+function processoMaisAntigo(rs){
+  if(!rs.length) return '';
+  const max = Math.max(...rs.map(r=>r.dias));
+  const top = rs.filter(r=>r.dias===max).sort((a,b)=>a.num.localeCompare(b.num));
+  return top.map(r => `Nº ${r.num} — ${max} dias`).join('');
+}
+// Ponto de Atenção: combinação cooperativa → evento → faixa com maior % dentro da cooperativa (cooperativas com 20+ lançamentos)
+function pontoAtencao(rs){
+  const porCoop = {}, comb = {};
+  rs.forEach(r => { porCoop[r.coop] = (porCoop[r.coop]||0)+1; const k = r.coop+'\u0001'+r.ev+'\u0001'+r.faixa; comb[k] = (comb[k]||0)+1; });
+  const lst = Object.entries(comb).map(([k,q]) => { const [c,e,f] = k.split('\u0001'); return {c,e,f,q,pct:q/porCoop[c],tot:porCoop[c]}; })
+    .filter(x => x.tot >= 20)
+    .sort((a,b) => b.pct-a.pct || a.c.localeCompare(b.c) || a.e.localeCompare(b.e) || a.f.localeCompare(b.f));
+  if(!lst.length) return '';
+  const t = lst[0]; return `${t.c} → ${t.e} → ${t.f} (${Math.round(t.pct*100)}%)`;
+}
+
+// ---------- visuais ----------
+function rosca(rs){
+  const cont = {}; rs.forEach(r => cont[r.ev] = (cont[r.ev]||0)+1);
+  const it = EVS.filter(e=>cont[e]).map(e=>[e,cont[e]]).sort((a,b)=>b[1]-a[1]), tot = it.reduce((a,i)=>a+i[1],0) || 1;
+  const cx = 250, cy = 106, R = 85, r = 54; let ang = -Math.PI/2, s = '';
+  const P = (rad,a) => `${cx+rad*Math.cos(a)},${cy+rad*Math.sin(a)}`;
+  it.forEach(([e,v]) => { const a2 = ang + v/tot*2*Math.PI, g = a2-ang > Math.PI ? 1 : 0, am = (ang+a2)/2;
+    const d = it.length===1 ? `M${cx},${cy-R} A${R},${R} 0 1 1 ${cx-.01},${cy-R} L${cx-.01},${cy-r} A${r},${r} 0 1 0 ${cx},${cy-r}Z`
+      : `M${P(R,ang)} A${R},${R} 0 ${g} 1 ${P(R,a2)} L${P(r,a2)} A${r},${r} 0 ${g} 0 ${P(r,ang)}Z`;
+    s += `<path data-k="${e}" data-t="${e}<br><b>Contagem de ID_PROCESSO</b>: ${v}" class="${selEv&&selEv!==e?'apagado':''}" d="${d}" fill="${COR_EV[e]}" stroke="#16222F" stroke-width="1" style="cursor:pointer"/>`;
+    const lx = cx + 72*Math.cos(am), ly = cy + 72*Math.sin(am), w = String(v).length*8+10;
+    s += `<rect x="${lx-w/2}" y="${ly-10}" width="${w}" height="20" rx="3" fill="rgba(60,66,74,.72)" pointer-events="none"/><text x="${lx}" y="${ly+5}" text-anchor="middle" fill="#fff" font-size="14" pointer-events="none">${v}</text>`;
+    ang = a2; });
+  s += `<text x="486" y="66" fill="var(--ouro)" font-size="12" font-weight="700">EVENTO</text>`;
+  EVS.forEach((e,i) => s += `<circle cx="492" cy="${86+i*24}" r="5" fill="${COR_EV[e]}"/><text x="500" y="${91+i*24}" fill="var(--ouro)" font-size="12">${e}</text>`);
+  const svg = document.querySelector('#rosca svg'); svg.innerHTML = s;
+  svg.querySelectorAll('[data-k]').forEach(p => { p.addEventListener('click', () => { selEv = selEv===p.dataset.k ? null : p.dataset.k; atualizar(); });
+    p.addEventListener('mousemove', e => dicaEm(e, p.dataset.t)); p.addEventListener('mouseleave', semDica); });
+}
+function colunas(rs){
+  const cont = {}; rs.forEach(r => cont[r.faixa] = (cont[r.faixa]||0)+1);
+  const it = FAIXAS.filter(f=>cont[f]).map(f=>[f,cont[f]]), max = Math.max(1,...it.map(i=>i[1]));
+  const W = 610, n = Math.max(it.length,1), passo = Math.min(260, (W-40)/n), larg = n===1 ? 145 : passo*.62, x0 = (W - passo*n)/2;
+  const svg = document.querySelector('#colunas svg');
+  svg.innerHTML = it.map(([f,v],i) => { const h = v/max*141, x = x0 + i*passo + (passo-larg)/2;
+    return `<g data-k="${f}" data-t="${f}<br><b>Contagem de ID_PROCESSO</b>: ${v}" class="${selFaixa&&selFaixa!==f?'apagado':''}" style="cursor:pointer">
+      <rect x="${x}" y="${190-h-12}" width="${larg}" height="${h}" fill="var(--ouro)"/>
+      <text x="${x+larg/2}" y="${190-h-21}" text-anchor="middle" fill="var(--ouro)" font-size="11.5" font-weight="700">${v}</text>
+      <text x="${x+larg/2}" y="${196}" text-anchor="middle" fill="#E6EAEF" font-size="12">${f}</text></g>`; }).join('');
+  svg.querySelectorAll('[data-k]').forEach(g => { g.addEventListener('click', () => { selFaixa = selFaixa===g.dataset.k ? null : g.dataset.k; atualizar(); });
+    g.addEventListener('mousemove', e => dicaEm(e, g.dataset.t)); g.addEventListener('mouseleave', semDica); });
+}
+let ordem = {k:'id', asc:true};
+const COLS = [{k:'id',t:'ID PROCESSO',az:1},{k:'num',t:'NUMERO PROCESSO',az:1},{k:'reu',t:'REU'},{k:'doc',t:'CPF/CNPJ REU',az:1,dir:1},{k:'cid',t:'CIDADE JUIZO'},
+  {k:'coop',t:'COOPERATIVA'},{k:'d',t:'DATA LANÇAMENTO',az:1,dir:1,f:r=>r.dataBR},{k:'h',t:'HORA LANÇAMENTO',az:1,dir:1},{k:'acao',t:'AÇÃO'},{k:'sub',t:'SUB CARTEIRA'}];
+function tabela(rs){
+  const t = document.querySelector('#tabela table');
+  t.tHead.innerHTML = '<tr>'+COLS.map(c=>`<th data-k="${c.k}" style="position:sticky">${c.t}<span class="seta">${ordem.k===c.k?(ordem.asc?'▲':'▼'):''}</span></th>`).join('')+'</tr>';
+  t.tHead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => { ordem = {k:th.dataset.k, asc: ordem.k===th.dataset.k ? !ordem.asc : true}; atualizar(); }));
+  const ord = [...rs].sort((a,b) => { const va=a[ordem.k], vb=b[ordem.k]; const c = typeof va==='number' ? va-vb : String(va).localeCompare(String(vb),'pt') || a.h.localeCompare(b.h); return ordem.asc?c:-c; });
+  t.tBodies[0].innerHTML = ord.slice(0, 500).map(r => '<tr>'+COLS.map(c=>`<td class="${c.az?'az':''} ${c.dir?'dir':''}" title="${c.f?c.f(r):r[c.k]}">${c.f?c.f(r):r[c.k]}</td>`).join('')+'</tr>').join('');
+}
+
+function atualizar(){
+  SL.forEach((s,i) => { const cx = document.querySelector(`.cx[data-i="${i}"]`), sel = filtros[s.c];
+    cx.firstElementChild.textContent = !sel.size ? 'Todos' : sel.size===1 ? [...sel][0] : 'Várias seleções'; cx.classList.toggle('ativo', sel.size>0); });
+  const br = s => s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+  document.getElementById('di').textContent = br(DIAS[ini]); document.getElementById('df').textContent = br(DIAS[fim]);
+  document.getElementById('r0').value = ini; document.getElementById('r1').value = fim; document.getElementById('i0').value = DIAS[ini]; document.getElementById('i1').value = DIAS[fim];
+  const tw = 216-24-12, fs = document.getElementById('fsel'); fs.style.left = (10 + ini/(DIAS.length-1)*tw)+'px'; fs.style.width = ((fim-ini)/(DIAS.length-1)*tw)+'px';
+  const rs = linhas();
+  document.getElementById('cTotal').textContent = new Set(rs.map(r=>r.id)).size;     // contagem distinta de ID_PROCESSO
+  const pa = processoMaisAntigo(rs); const ca = document.getElementById('cAntigo'); ca.textContent = pa; ca.title = pa;
+  document.getElementById('cPonto').textContent = pontoAtencao(rs);
+  rosca(linhas('ev')); colunas(linhas('faixa')); tabela(rs);
+}
+function ajustar(){ escala = Math.min(innerWidth/1280, innerHeight/720); palco.style.transform = `scale(${escala})`;
+  palco.style.left = ((innerWidth-1280*escala)/2)+'px'; palco.style.top = ((innerHeight-720*escala)/2)+'px'; }
+addEventListener('resize', () => { fechar(); ajustar(); }); ajustar(); atualizar();
+</script>
+</body>
+</html>
