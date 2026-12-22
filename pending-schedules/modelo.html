@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendamentos Pendentes — dados fictícios</title>
+<style>
+  :root{--fundo:#162536;--painel:#141F2E;--faixa:#1A293B;--ouro:#E0B064;--texto:#D9DFE7;--texto2:#9DAFC5;--branco:#FFFFFF;--borda:#24364C}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0E1724;font-family:"Segoe UI","Segoe UI Web",Selawik,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+  #palco{position:absolute;left:0;top:0;width:1422px;height:800px;background:var(--fundo);transform-origin:0 0;color:var(--texto)}
+  .abs{position:absolute}
+  .titulo{left:440px;width:620px;top:8px;text-align:center;color:var(--ouro);font-weight:700;font-size:23px;letter-spacing:.2px}
+  .marca{left:0;top:0;height:78px;display:flex;align-items:center;gap:10px;padding-left:4px}
+  .sep{width:1px;height:52px;background:#E8EDF2;opacity:.85}
+  /* segmentações */
+  .slicer{top:138px;width:271px;height:78px;background:var(--painel);border-top:3px solid var(--faixa)}
+  .slicer .rot{text-align:center;font-size:14px;color:var(--texto);margin-top:2px}
+  .slicer .caixa{margin:4px 5px 0;height:23px;border:1px solid #8C9AAA;background:var(--painel);display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 6px;font-size:12px;color:var(--texto);cursor:pointer;user-select:none}
+  .slicer .caixa svg{width:16px;height:10px}
+  .slicer .caixa.ativo{border-color:var(--ouro)}
+  .lista{position:absolute;z-index:20;background:#1B2A3D;border:1px solid #8C9AAA;max-height:300px;overflow:auto;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .lista label{display:flex;align-items:center;gap:7px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .lista label:hover{background:#24384F}
+  .lista input{accent-color:var(--ouro);margin:0}
+  .lista .busca{position:sticky;top:0;background:#1B2A3D;padding:6px;border-bottom:1px solid var(--borda)}
+  .lista .busca input{width:100%;background:#142133;border:1px solid #445468;color:var(--texto);font:inherit;padding:3px 6px;accent-color:auto}
+  /* cartões */
+  .cartao{top:232px;width:271px;height:85px;background:var(--painel)}
+  .cartao .cab{height:24px;background:var(--faixa);text-align:center;font-size:14.5px;line-height:24px;color:var(--texto)}
+  .cartao .val{text-align:center;font-size:23px;font-weight:700;color:var(--branco);margin-top:17px}
+  /* painéis de gráfico */
+  .painel{background:var(--painel)}
+  .painel .cab{height:25px;background:var(--faixa);text-align:center;font-size:14px;line-height:25px;color:var(--texto)}
+  #barras{left:9px;top:330px;width:598px;height:283px}
+  #barras .corpo{position:absolute;left:0;right:12px;top:37px;bottom:8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#6B6F75 transparent}
+  #barras .corpo::-webkit-scrollbar{width:7px}#barras .corpo::-webkit-scrollbar-thumb{background:#6B6F75;border-radius:4px}
+  .bl{display:flex;align-items:center;height:15.6px;cursor:pointer}
+  .bl .nm{width:183px;text-align:right;padding-right:6px;font-size:11px;font-weight:700;color:#F2F4F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bl .tr{flex:1;display:flex;align-items:center}
+  .bl .br{height:11px;background:var(--ouro)}
+  .bl .vl{font-size:11.5px;font-weight:700;color:#F2F4F7;padding-left:5px}
+  .apagado{opacity:.35}
+  #colunas{left:620px;top:330px;width:798px;height:283px}
+  #colunas svg text{font-family:inherit}
+  /* tabela */
+  #tabela{left:9px;top:621px;width:1409px;height:176px;background:var(--painel)}
+  #tabela .rolo{position:absolute;inset:4px 14px 2px 6px;overflow:auto;scrollbar-width:thin;scrollbar-color:#6B6F75 transparent}
+  #tabela .rolo::-webkit-scrollbar{width:7px}#tabela .rolo::-webkit-scrollbar-thumb{background:#6B6F75;border-radius:4px}
+  table{border-collapse:collapse;width:100%;font-size:12.4px}
+  thead th{position:sticky;top:0;background:var(--painel);color:#F2F4F7;font-weight:600;text-align:left;padding:4px 6px 9px;border-bottom:1px solid #C6CACF;cursor:pointer;white-space:nowrap;font-size:12px}
+  thead th{position:sticky}
+  thead th .seta{position:absolute;left:0;right:0;bottom:1px;font-size:7px;line-height:7px;text-align:center;color:#F2F4F7}
+  tbody td{padding:1px 6px;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px;height:17.4px}
+  tbody tr:hover td{background:#1D2D42}
+  td.num,th.num{text-align:right}
+  .rodape{position:absolute;right:12px;top:6px;font-size:10px;color:#5F7189}
+</style>
+</head>
+<body>
+<div id="palco">
+  <!-- marcas fictícias (o original tem os logos do cliente, do escritório e da equipe) -->
+  <div class="abs marca">
+    <svg width="62" height="62" viewBox="0 0 62 62" aria-label="Cooperativa Exemplo">
+      <circle cx="31" cy="31" r="27" fill="none" stroke="#4FA3D9" stroke-width="5"/>
+      <path d="M8 38 A24 24 0 0 0 54 38" fill="none" stroke="#7CC36B" stroke-width="5"/>
+      <path d="M31 14 L20 44 H26 L31 30 L36 44 H42 Z" fill="#FFFFFF"/>
+    </svg>
+    <div style="line-height:1;color:#fff">
+      <div style="font-size:12px;font-weight:700;letter-spacing:1px">CENTRAL</div>
+      <div style="font-size:29px;font-weight:800;letter-spacing:.5px">COOPEX</div>
+    </div>
+    <div class="sep"></div>
+    <div style="line-height:1;color:#fff;text-align:center">
+      <div style="font-size:27px;font-weight:300;letter-spacing:-.5px">Escritório</div>
+      <div style="font-size:27px;font-weight:300;letter-spacing:-.5px">Exemplo</div>
+      <div style="font-size:8px;letter-spacing:4px;margin-top:3px;opacity:.85">ADVOGADOS</div>
+    </div>
+    <div class="sep"></div>
+    <svg width="96" height="52" viewBox="0 0 96 52" aria-label="Equipe de dados">
+      <g fill="none" stroke="#fff" stroke-width="2.2">
+        <circle cx="10" cy="14" r="3"/><circle cx="10" cy="38" r="3"/><path d="M13 14h9v24h-9M22 26h8"/>
+      </g>
+      <text x="33" y="40" fill="#fff" font-size="34" font-weight="800" font-family="Segoe UI,Arial">D</text>
+      <g fill="#fff"><rect x="64" y="30" width="5" height="10"/><rect x="72" y="24" width="5" height="16"/><rect x="80" y="17" width="5" height="23"/></g>
+      <path d="M62 24l9-7 6 4 12-10" fill="none" stroke="#fff" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="abs titulo">Agendamentos Pendentes</div>
+
+  <div id="slicers"></div>
+  <div id="cartoes"></div>
+
+  <div id="barras" class="abs painel"><div class="cab">Agendamentos Pendentes Para</div><div class="corpo"></div></div>
+  <div id="colunas" class="abs painel"><div class="cab">Agendamentos por faixa de horário</div><svg width="798" height="258" style="position:absolute;top:25px;left:0"></svg></div>
+
+  <div id="tabela" class="abs"><div class="rolo"><table><thead></thead><tbody></tbody></table></div></div>
+  <div class="rodape">Dados fictícios · réplica do painel Power BI</div>
+</div>
+
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const DADOS = JSON.parse(document.getElementById('dados').textContent);
+const fmtData = s => s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const faixa = h => String(h).padStart(2,'0')+'h às '+String(h+1).padStart(2,'0')+'h';
+
+// ---------- estado ----------
+const SLICERS = [
+  {id:'de', rot:'De (Negociador)', campo:'de', x:10},
+  {id:'para', rot:'Para (Negociador)', campo:'para', x:294},
+  {id:'agendado', rot:'Agendado Em', campo:'agendado', x:578, data:true},
+  {id:'pendencia', rot:'Data Pendencia', campo:'pendencia', x:862, data:true},
+  {id:'situacao', rot:'Situação Pendencia', campo:'situacao', x:1147},
+];
+const filtros = {};               // campo -> Set (vazio = Todos)
+SLICERS.forEach(s => filtros[s.campo] = new Set());
+let selPara = null, selHora = null; // seleção por clique nos gráficos
+let ordem = {col:'nome', asc:true};
+
+const passaSlicers = r => SLICERS.every(s => !filtros[s.campo].size || filtros[s.campo].has(r[s.campo]));
+function linhas(ignorar){
+  return DADOS.filter(r => passaSlicers(r)
+    && (ignorar==='para' || selPara===null || r.para===selPara)
+    && (ignorar==='hora' || selHora===null || r.hora===selHora));
+}
+
+// ---------- segmentações ----------
+const seta = '<svg viewBox="0 0 16 10"><path d="M1 1l7 7 7-7" fill="none" stroke="#D9DFE7" stroke-width="1.6"/></svg>';
+function montarSlicers(){
+  const alvo = document.getElementById('slicers');
+  alvo.innerHTML = SLICERS.map(s => `<div class="abs slicer" style="left:${s.x}px"><div class="rot">${s.rot}</div>
+     <div class="caixa" data-s="${s.id}"><span>Todos</span>${seta}</div></div>`).join('');
+  alvo.querySelectorAll('.caixa').forEach(c => c.addEventListener('click', e => { e.stopPropagation(); abrirLista(c); }));
+}
+function rotuloSlicer(s){
+  const sel = filtros[s.campo];
+  if(!sel.size) return 'Todos';
+  if(sel.size===1){ const v=[...sel][0]; return s.data ? fmtData(v) : v; }
+  return 'Várias seleções';
+}
+let listaAberta = null;
+function fecharLista(){ if(listaAberta){ listaAberta.remove(); listaAberta=null; } }
+document.addEventListener('click', e => { if(listaAberta && !listaAberta.contains(e.target)) fecharLista(); });
+function abrirLista(caixa){
+  const ja = listaAberta && listaAberta.dataset.s===caixa.dataset.s; fecharLista(); if(ja) return;
+  const s = SLICERS.find(x => x.id===caixa.dataset.s);
+  const valores = [...new Set(DADOS.map(r => r[s.campo]))].sort((a,b)=> s.data ? a.localeCompare(b) : a.localeCompare(b,'pt'));
+  const el = document.createElement('div'); el.className='lista'; el.dataset.s=s.id;
+  const r = caixa.getBoundingClientRect(), p = palco.getBoundingClientRect(), k = escala;
+  el.style.left = ((r.left-p.left)/k)+'px'; el.style.top = ((r.bottom-p.top)/k+1)+'px'; el.style.width = (r.width/k)+'px';
+  el.innerHTML = (valores.length>12 ? '<div class="busca"><input placeholder="Pesquisar"></div>' : '')
+    + `<label><input type="checkbox" data-v="__todos"> Selecionar tudo</label>`
+    + valores.map(v => `<label><input type="checkbox" data-v="${v}"> ${s.data?fmtData(v):v}</label>`).join('');
+  palco.appendChild(el); listaAberta = el;
+  const sincroniza = () => el.querySelectorAll('input[type=checkbox]').forEach(i => {
+    i.checked = i.dataset.v==='__todos' ? filtros[s.campo].size===0 : filtros[s.campo].has(i.dataset.v); });
+  sincroniza();
+  el.addEventListener('change', e => {
+    const v = e.target.dataset.v; if(!v) return;
+    if(v==='__todos') filtros[s.campo].clear();
+    else e.target.checked ? filtros[s.campo].add(v) : filtros[s.campo].delete(v);
+    if(filtros[s.campo].size===valores.length) filtros[s.campo].clear();
+    sincroniza(); atualizar();
+  });
+  const busca = el.querySelector('.busca input');
+  if(busca) busca.addEventListener('input', () => { const t=busca.value.toLowerCase();
+    el.querySelectorAll('label').forEach(l => { const v=l.querySelector('input').dataset.v;
+      l.style.display = (v==='__todos' || l.textContent.toLowerCase().includes(t)) ? '' : 'none'; }); });
+}
+
+// ---------- cartões ----------
+const CARTOES = [
+  {t:'Total Agendamentos', x:10}, {t:'Total Contratos', x:294}, {t:'Negociadores com Pendências', x:578},
+  {t:'Horário médio das Pendências', x:862}, {t:'Prazo médio (dias)', x:1147}];
+function montarCartoes(){
+  document.getElementById('cartoes').innerHTML = CARTOES.map((c,i) =>
+    `<div class="abs cartao" style="left:${c.x}px"><div class="cab">${c.t}</div><div class="val" id="c${i}">—</div></div>`).join('');
+}
+function medidas(rs){
+  const total = rs.length;                                   // Total Agendamentos = COUNTROWS
+  const contratos = new Set(rs.map(r=>r.contrato)).size;     // DISTINCTCOUNT(CONTRATO)
+  const negociadores = new Set(rs.map(r=>r.de)).size;        // DISTINCTCOUNT(DE)
+  const porHora = {}; rs.forEach(r => porHora[r.hora]=(porHora[r.hora]||0)+1);
+  let pico = null, maior = -1; Object.keys(porHora).map(Number).sort((a,b)=>a-b).forEach(h => { if(porHora[h]>maior){maior=porHora[h]; pico=h;} });
+  const dias = rs.reduce((s,r)=> s + (new Date(r.pendencia)-new Date(r.agendado))/864e5, 0);
+  return [total.toLocaleString('pt-BR'), contratos.toLocaleString('pt-BR'), negociadores,
+          pico===null ? '(Em branco)' : `${pico}h às ${pico+1}h`,
+          total ? (dias/total).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '(Em branco)'];
+}
+
+// ---------- barras (Para) ----------
+function desenharBarras(){
+  const cont = {}; linhas('para').forEach(r => cont[r.para]=(cont[r.para]||0)+1);
+  const itens = Object.entries(cont).sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]));
+  const max = itens.length ? itens[0][1] : 1, largura = 360;
+  const corpo = document.querySelector('#barras .corpo');
+  corpo.innerHTML = itens.map(([n,v]) => `<div class="bl${selPara!==null && selPara!==n?' apagado':''}" data-n="${n}" title="${n}: ${v}">
+     <div class="nm">${n}</div><div class="tr"><div class="br" style="width:${Math.max(2,v/max*largura)}px"></div><div class="vl">${v}</div></div></div>`).join('');
+  corpo.querySelectorAll('.bl').forEach(b => b.addEventListener('click', () => { selPara = selPara===b.dataset.n ? null : b.dataset.n; atualizar(); }));
+}
+
+// ---------- colunas (faixa horária) ----------
+function desenharColunas(){
+  const svg = document.querySelector('#colunas svg');
+  const cont = {}; linhas('hora').forEach(r => cont[r.hora]=(cont[r.hora]||0)+1);
+  const horas = Object.keys(cont).map(Number).sort((a,b)=>a-b);
+  const max = Math.max(1, ...horas.map(h=>cont[h]));
+  const x0=26, x1=780, base=211, alto=170, passo=(x1-x0)/Math.max(horas.length,1), larg=passo*0.79;
+  let s='';
+  horas.forEach((h,i) => {
+    const v=cont[h], hh=v/max*alto, x=x0+i*passo+(passo-larg)/2, y=base-hh;
+    const ap = selHora!==null && selHora!==h ? ' opacity="0.35"' : '';
+    s += `<g class="col" data-h="${h}" style="cursor:pointer"${ap}><title>${faixa(h)}: ${v}</title>
+      <rect x="${x}" y="${y}" width="${larg}" height="${hh}" fill="#E0B064"/>
+      <text x="${x+larg/2}" y="${y-7}" text-anchor="middle" fill="#F2F4F7" font-size="12" font-weight="700">${v}</text>
+      <text x="${x+larg/2}" y="${base+16}" text-anchor="middle" fill="#F2F4F7" font-size="11.5" font-weight="700">${String(h).padStart(2,'0')}h às</text>
+      <text x="${x+larg/2}" y="${base+30}" text-anchor="middle" fill="#F2F4F7" font-size="11.5" font-weight="700">${String(h+1).padStart(2,'0')}h</text></g>`;
+  });
+  svg.innerHTML = s;
+  svg.querySelectorAll('.col').forEach(g => g.addEventListener('click', () => { const h=+g.dataset.h; selHora = selHora===h ? null : h; atualizar(); }));
+}
+
+// ---------- tabela ----------
+const COLS = [
+  {k:'contrato', t:'CONTRATO', w:128}, {k:'de', t:'DE', w:250}, {k:'para', t:'PARA', w:249}, {k:'nome', t:'NOME', w:397},
+  {k:'agendado', t:'AGENDADO EM', w:106, d:true}, {k:'pendencia', t:'DATA PENDÊNCIA', w:120, d:true},
+  {k:'hora', t:'HORA', w:50, n:true}, {k:'status', t:'STATUS', w:90}];
+function desenharTabela(rs){
+  const thead = document.querySelector('#tabela thead'), tbody = document.querySelector('#tabela tbody');
+  thead.innerHTML = '<tr>' + COLS.map(c => `<th class="${c.n?'num':''}" data-k="${c.k}" style="width:${c.w}px">
+     ${c.t}<span class="seta">${ordem.col===c.k ? (ordem.asc?'▲':'▼') : ''}</span></th>`).join('') + '</tr>';
+  thead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+    ordem = {col: th.dataset.k, asc: ordem.col===th.dataset.k ? !ordem.asc : true}; desenharTabela(linhas()); }));
+  const ord = [...rs].sort((a,b) => { const va=a[ordem.col], vb=b[ordem.col];
+    const c = typeof va==='number' ? va-vb : String(va).localeCompare(String(vb),'pt'); return ordem.asc ? c : -c; });
+  tbody.innerHTML = ord.map(r => '<tr>' + COLS.map(c => {
+    let v = r[c.k]; if(c.d) v = fmtData(v); if(c.n) v = v.toLocaleString('pt-BR',{minimumFractionDigits:2});
+    return `<td class="${c.n?'num':''}">${v}</td>`; }).join('') + '</tr>').join('');
+}
+
+// ---------- tudo ----------
+function atualizar(){
+  SLICERS.forEach(s => { const c=document.querySelector(`.caixa[data-s="${s.id}"]`); c.firstElementChild.textContent=rotuloSlicer(s);
+    c.classList.toggle('ativo', filtros[s.campo].size>0); });
+  const rs = linhas();
+  medidas(rs).forEach((v,i) => document.getElementById('c'+i).textContent = v);
+  desenharBarras(); desenharColunas(); desenharTabela(rs);
+}
+
+// ---------- escala do palco ----------
+const palco = document.getElementById('palco'); let escala = 1;
+function ajustar(){ escala = Math.min(innerWidth/1422, innerHeight/800);
+  palco.style.transform = `scale(${escala})`; palco.style.left = ((innerWidth-1422*escala)/2)+'px'; palco.style.top = ((innerHeight-800*escala)/2)+'px'; }
+addEventListener('resize', () => { fecharLista(); ajustar(); });
+montarSlicers(); montarCartoes(); ajustar(); atualizar();
+</script>
+</body>
+</html>
