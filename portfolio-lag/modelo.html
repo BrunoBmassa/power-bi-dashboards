@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defasagem — dados fictícios</title>
+<style>
+  /* No original, o amarelo dos destaques acompanha a marca do banco cliente; aqui virou âmbar. Ajuste em --destaque. */
+  :root{--fundo:#1D2062;--fundo2:#1F2266;--painel:#2E3192;--destaque:#F5C04A;--texto:#E8E9F6;--claro:#BFC3EA;--azul:#6EA8FE;--verm:#FF6161;--laranja:#FF9466;--lilas:#9AA1D6}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#12143F;overflow:hidden;font-family:"Segoe UI","Fira Sans",Arial,sans-serif}
+  #palco{position:absolute;width:1280px;height:764px;transform-origin:0 0}
+  .pagina{position:absolute;left:0;top:0;width:1280px;height:720px;background:linear-gradient(180deg,var(--fundo2),var(--fundo));display:none;overflow:hidden;color:var(--texto)}
+  .pagina.ativa{display:block}
+  .abs{position:absolute}
+  .topo{left:0;top:0;width:1280px;height:90px;background:linear-gradient(100deg,#353AA2 0%,#30349A 45%,#2A2D89 100%);border-bottom:2px solid #8F8556}
+  .titulo{left:130px;top:28px;font-size:23px;font-weight:700;color:#fff}
+  .pn{background:var(--painel);border-radius:12px}
+  .rotsl{font-size:15.5px;font-weight:600;color:#fff;text-align:center}
+  .rotsl.fino{font-weight:400}
+  .cx{height:27px;border:1px solid #E6E8F5;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:13px;color:var(--destaque);cursor:pointer;user-select:none;background:transparent}
+  .cx svg{width:16px;height:10px}
+  .lista{position:absolute;z-index:20;background:#262A85;border:1px solid #9AA1D6;max-height:300px;overflow:auto;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.5);color:var(--texto)}
+  .lista label{display:flex;align-items:center;gap:7px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .lista label:hover{background:#353AA2}
+  .lista input{accent-color:var(--destaque);margin:0}
+  .lista .busca{position:sticky;top:0;background:#262A85;padding:6px;border-bottom:1px solid #3D42A8}
+  .lista .busca input{width:100%;background:#1F2266;border:1px solid #5A5FB8;color:var(--texto);font:inherit;padding:3px 6px}
+  .cartao{text-align:center}
+  .cartao .r{font-size:14.5px;color:var(--claro);margin-top:6px}
+  .cartao .v{font-size:23px;font-weight:600;color:#fff;margin-top:1px;white-space:nowrap}
+  .cartao.baixo .r{margin-top:3px}.cartao.baixo .v{font-size:21px;margin-top:-2px}
+  .tit{position:absolute;left:8px;top:16px;font-size:17px;font-weight:600}
+  .tit.am{color:var(--destaque)} .tit.br{color:#fff;left:18px}
+  svg text{font-family:"Segoe UI","Fira Sans",Arial,sans-serif}
+  .rolo{position:absolute;overflow:auto;scrollbar-width:thin;scrollbar-color:#B9BCE0 transparent}
+  .rolo::-webkit-scrollbar{width:8px;height:8px}.rolo::-webkit-scrollbar-thumb{background:#B9BCE0;border-radius:4px}
+  .apagado{opacity:.35}
+  table{border-collapse:collapse;font-size:13.5px;color:#fff;table-layout:fixed}
+  thead th{position:sticky;top:0;background:var(--painel);color:var(--destaque);font-weight:700;text-align:left;padding:5px 5px 7px;cursor:pointer;white-space:nowrap;font-size:15px;border-bottom:2px solid #fff;overflow:hidden}
+  thead th .seta{position:absolute;left:4px;bottom:-1px;font-size:9px;line-height:9px}
+  tbody td{padding:0 5px;height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--fundo2)}
+  tbody tr:hover td{background:#2A2E8C}
+  td.c{text-align:center}
+  .top3 div{font-size:13.5px;font-weight:600;color:#fff;height:41px;line-height:41px;padding-left:18px;white-space:nowrap}
+  .dica{position:absolute;z-index:30;pointer-events:none;background:#262A85;border:1px solid #9AA1D6;color:var(--texto);font-size:12.5px;padding:6px 9px;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap;display:none}
+  #abas{position:absolute;left:0;top:720px;width:1280px;height:44px;background:#F3F2F1;border-top:1px solid #D2D0CE;display:flex;align-items:flex-end;gap:2px;padding:0 10px}
+  #abas a{font-size:13px;color:#605E5C;padding:9px 16px 10px;text-decoration:none;border-bottom:3px solid transparent}
+  #abas a.ativa{color:#252423;font-weight:600;border-bottom-color:var(--painel);background:#fff}
+  #abas .nota{margin-left:auto;align-self:center;font-size:11px;color:#A19F9D}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="paginas"></div>
+  <nav id="abas"></nav>
+  <div class="dica" id="dica"></div>
+</div>
+
+<!-- cabeçalho: marcas fictícias no lugar do logo do banco cliente e do escritório -->
+<template id="cab">
+  <div class="abs topo"></div>
+  <svg class="abs" style="left:34px;top:22px" width="50" height="50" viewBox="0 0 50 50" aria-label="Banco Exemplo">
+    <rect x="1" y="1" width="48" height="48" rx="9" fill="#1F2266" stroke="#5A5FB8"/>
+    <path d="M13 34V22l12-8 12 8v12M19 34V25h12v9" fill="none" stroke="var(--destaque)" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <div class="abs titulo">Defasagem - Banco Exemplo</div>
+  <div class="abs" style="left:868px;top:0;width:217px;height:90px;text-align:center">
+    <div style="font-size:15px;color:#D5D7F0;margin-top:22px">Atualizado em:</div>
+    <div class="atual" style="font-size:18px;font-weight:600;color:#fff;margin-top:4px"></div>
+  </div>
+  <div class="abs" style="left:1103px;top:22px;width:1px;height:46px;background:#7F84C9"></div>
+  <div class="abs" style="left:1118px;top:10px;line-height:.9;color:#fff;font-family:'Fira Sans','Segoe UI',sans-serif;text-align:center">
+    <div style="font-size:27px;font-weight:300;letter-spacing:-.5px">Escritório</div>
+    <div style="font-size:27px;font-weight:300;letter-spacing:-.5px">Exemplo</div>
+    <div style="font-size:7.5px;letter-spacing:4.6px;margin-top:6px;color:#C9CCEB">ADVOGADOS</div>
+  </div>
+</template>
+
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const BASE = JSON.parse(document.getElementById('dados').textContent);
+const HOJE = new Date(BASE.atualizacao.slice(0,10)+'T00:00:00');   // TODAY() do DAX: data da última atualização, para os números não mudarem
+const dias = d => Math.round((HOJE - new Date(d+'T00:00:00'))/864e5);
+const MESES = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+const MES3 = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const br = d => d ? d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4) : '';
+
+// --- colunas calculadas: agrupamento do status do acionamento (mesmo SWITCH do DAX) ---
+const GRUPOS = [
+  [['AGUARDANDO RETORNO DA MINUTA ASSINADA','ENCAMINHADO PARA ELABORAÇÃO DA MINUTA','TERMO DE ACORDO ENCAMINHADO AO ADVOGADO','TERMO DE ACORDO RECIBIDO ASSINADO'],'Acordo'],
+  [['PROPOSTA ENVIADA','CONTRAPROPOSTA AUTOR','CONTRAPROPOSTA CADASTRADA NO PJUR'],'Proposta'],
+  [['SEM INTERESSE','ACORDO NEGADO (SEM CONTRA, PREFERE AGUARDAR DECISÃO)','MAJORAÇÃO REPROVADA'],'CPC'],
+  [['TENTATIVA INEXITOSA'],'Tentativa'], [['Aguardando retorno da parte adversa'],'Em negociação'], [['AGENDA'],'Agenda (retorno)'],
+  [['ADVOGADO','AUTOR','TERCEIROS'],'Tabulação Incompleta'], [['DECISÃO DESFAVORÁVEL','DECISÃO FAVORÁVEL','DEMAIS SITUAÇÕES','ORIENTAÇÃO BANCO'],'Inapto'],
+  [['REPORTE PA'],'Reporte PA']];
+function grupo(st){ for(const [l,g] of GRUPOS) if(l.includes(st)) return g; return st==null ? 'Tabulação Incompleta' : 'Outros'; }
+const grupoCompleto = st => { const g = grupo(st); return g==='Agenda (retorno)' ? 'AGENDA' : g.toUpperCase(); };
+
+const AC = BASE.acionamentos; AC.forEach(a => { a.grupo = grupoCompleto(a.st); a.mes = MES3[+a.d.slice(5,7)-1]; a.ano = a.d.slice(0,4); });
+const ultimo = {}; AC.forEach(a => { const u = ultimo[a.nm]; if(!u || a.d > u.d || (a.d===u.d && a.h > u.h)) ultimo[a.nm] = a; });
+const CT = BASE.contratos; const porNm = {};
+CT.forEach(c => { porNm[c.nm] = c; const u = ultimo[c.nm];
+  c.dataAc = u ? u.d : null; c.usu = u ? u.usu : null;
+  c.grupo = u ? grupo(u.st) : 'Nunca acionado';                                          // Status Acionamento Agrupado
+  c.contato = c.grupo==='Nunca acionado' ? 'Sem Acionamento' : 'Com Acionamento';
+  c.atraso = c.prazo ? dias(c.prazo) : null;                                            // Dias Atraso (Prazo) - Numerico
+  c.stPrazo = c.atraso==null ? 'Indefinido' : c.atraso>0 ? 'Vencido' : c.atraso<0 ? 'A vencer' : 'Vence hoje';
+  c.mesPrazo = c.prazo ? MESES[+c.prazo.slice(5,7)-1]+'/'+c.prazo.slice(0,4) : 'SEM PRAZO';
+  const n = c.dataAc ? dias(c.dataAc) : null;
+  c.tempo = n==null ? 'Nunca acionado' : n<=7 ? 'Até 7 dias' : n<=30 ? '8-30 dias' : n<=90 ? '31-90 dias' : 'Mais de 90 dias'; c.diasAc = n; });
+AC.forEach(a => { const c = porNm[a.nm]; a.cliente = c.nome; a.doc = c.doc; });
+const NUNCA = CT.filter(c=>c.grupo==='Nunca acionado').map(c => ({nm:c.nm, cliente:c.nome, doc:c.doc, d:'', h:'', usu:'', oc:'', grupo:'NUNCA ACIONADO', pes:''}));  // Acionamentos_Completos_Extendida
+
+const uniq = (arr, k) => [...new Set(arr.map(r=>r[k]).filter(v=>v!=null))].sort((a,b)=>a.localeCompare(b,'pt'));
+const ordMes = v => v==='SEM PRAZO' ? 9999 : (+v.split('/')[1])*12 + MESES.indexOf(v.split('/')[0]);
+const PAGS = [
+  {id:'pg1', nome:'Visão Geral', painel:[14,100,831,145], sl:[
+    {c:'seg', rot:'Segmento', x:32,y:128,w:274, rx:118,ry:101, vals:uniq(CT,'seg')},
+    {c:'neg', rot:'Negociação', x:335,y:128,w:274, rx:424,ry:101, vals:uniq(CT,'neg')},
+    {c:'mesPrazo', rot:'Mês/Ano Prazo', x:642,y:127,w:204, rx:673,ry:99, vals:uniq(CT,'mesPrazo').sort((a,b)=>ordMes(a)-ordMes(b))},
+    {c:'ass', rot:'Assunto', x:32,y:191,w:274, rx:118,ry:167, vals:uniq(CT,'ass')},
+    {c:'contato', rot:'Contato', x:334,y:191,w:274, rx:410,ry:167, vals:['Com Acionamento','Sem Acionamento']},
+    {c:'usu', rot:'Usuário', x:638,y:190,w:204, rx:692,ry:167, vals:uniq(CT,'usu'), fino:1}]},
+  {id:'pg2', nome:'Acionamentos', painel:[12,100,831,151], sl:[
+    {c:'seg', rot:'Segmento', x:30,y:129,w:250, rx:67,ry:103, rw:177, vals:uniq(CT,'seg')},
+    {c:'neg', rot:'Negociação', x:308,y:129,w:250, rx:392,ry:103, rw:166, vals:uniq(CT,'neg')},
+    {c:'mesAc', rot:'Mês/Ano Acionamento', x:585,y:129,w:250, rx:614,ry:104, rw:220, vals:MES3.filter(m=>AC.some(a=>a.mes===m)), ac:1},
+    {c:'ass', rot:'Assunto', x:30,y:199,w:250, rx:84,ry:173, rw:143, vals:uniq(CT,'ass')},
+    {c:'contato', rot:'Contato', x:308,y:199,w:250, rx:371,ry:175, rw:123, vals:['Com Acionamento','Sem Acionamento']},
+    {c:'usuAc', rot:'Usuário Acionamento', x:585,y:199,w:250, rx:614,ry:175, rw:193, vals:uniq(AC,'usu'), ac:1, fino:1}]},
+];
+const cab = document.getElementById('cab').innerHTML;
+const seta = '<svg viewBox="0 0 16 10"><path d="M1 1l7 7 7-7" fill="none" stroke="#E6E8F5" stroke-width="1.4"/></svg>';
+const cartao = (m,x,y,w,h,r,cls='') => `<div class="abs pn cartao ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="r">${r}</div><div class="v" data-m="${m}"></div></div>`;
+const painel = (id,x,y,w,h,t,cls,extra) => `<div class="abs pn" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tit ${cls}">${t}</div>${extra}</div>`;
+
+PAGS.forEach((p,pi) => {
+  p.f = {}; p.sl.forEach(s => p.f[s.c] = new Set()); p.sel = null;
+  const el = document.createElement('div'); el.className='pagina'; el.id=p.id; p.el = el;
+  const [px,py,pw,ph] = p.painel;
+  let h = cab + `<div class="abs pn" style="left:${px}px;top:${py}px;width:${pw}px;height:${ph}px"></div>`;
+  h += p.sl.map((s,i) => `<div class="abs rotsl ${s.fino?'fino':''}" style="left:${s.rx-(s.rw?0:40)}px;top:${s.ry+3}px;width:${(s.rw||103)+(s.rw?0:80)}px">${s.rot}</div>
+    <div class="abs cx" data-i="${i}" style="left:${s.x}px;top:${s.y+8}px;width:${s.w}px"><span>Todos</span>${seta}</div>`).join('');
+  if(pi===0){
+    h += cartao('total',13,258,266,64,'Contratos') + cartao('indef',295,258,267,64,'Prazo Indefinido') + cartao('defas',580,258,263,64,'Defasagem Média Prazo (dias)')
+       + cartao('maior',13,333,266,64,'Maior Atraso (dias)') + cartao('semcont',294,334,266,64,'Vencidos Sem Contato') + cartao('hoje',580,334,263,64,'Contratos Vencendo Hoje')
+       + painel('rosca',859,101,408,292,'Prazo dos contratos','br','<svg width="408" height="292" style="position:absolute;left:0;top:0"></svg>')
+       + painel('bSeg',13,410,410,164,'Segmento','am','<div class="rolo" style="left:0;right:14px;top:58px;bottom:12px"><svg width="392"></svg></div>')
+       + painel('bAss',435,410,410,164,'Assunto','am','<div class="rolo" style="left:0;right:14px;top:58px;bottom:12px"><svg width="392"></svg></div>')
+       + painel('bNeg',859,410,410,164,'Negociação','am','<div class="rolo" style="left:0;right:14px;top:58px;bottom:12px"><svg width="392"></svg></div>')
+       + `<div class="abs" id="tab1" style="left:14px;top:594px;width:1266px;height:126px"><div class="rolo" style="inset:20px 6px 4px 0"><table style="width:1700px"><colgroup>
+          <col style="width:128px"><col style="width:338px"><col style="width:128px"><col style="width:185px"><col style="width:365px"><col style="width:150px"><col style="width:140px"><col style="width:120px"><col style="width:146px"></colgroup><thead></thead><tbody></tbody></table></div></div>`;
+  } else {
+    h += `<div class="abs pn" style="left:857px;top:98px;width:412px;height:152px"></div><div class="abs" style="left:857px;top:104px;width:410px;text-align:center;font-size:15.5px;font-weight:600;color:var(--destaque)">Top 3 Acionadores</div>
+          <div class="abs top3" style="left:857px;top:126px;width:412px"><div data-m="top1"></div><div data-m="top2"></div><div data-m="top3"></div></div>`
+       + cartao('nunca',13,262,243,47,'Nunca Acionado','baixo') + cartao('andam',300,262,253,47,'Em Andamento','baixo') + cartao('prod',565,262,253,47,'Contato Produtivo','baixo')
+       + cartao('avanc',829,262,253,47,'Em Negociação Avançada','baixo') + cartao('semret',1093,262,253,47,'Sem Retorno 30+ dias','baixo')
+       + painel('cUlt',11,357,414,251-40,'Último Acionamento','br','<svg width="414" height="211" style="position:absolute;left:0;top:0"></svg>')
+       + painel('bTipo',486,357,399,211,'Tipo de Acionamento','br','<div class="rolo" style="left:0;right:12px;top:62px;bottom:14px"><svg width="380"></svg></div>')
+       + painel('cMes',919,357,411-60,211,'Acionamentos por mês','br','<svg width="411" height="211" style="position:absolute;left:0;top:0"></svg>')
+       + `<div class="abs" id="tab2" style="left:11px;top:606px;width:1267px;height:110px"><div class="rolo" style="inset:0 6px 4px 0"><table style="width:1640px"><colgroup>
+          <col style="width:128px"><col style="width:220px"><col style="width:128px"><col style="width:184px"><col style="width:188px"><col style="width:243px"><col style="width:210px"><col style="width:180px"><col style="width:160px"></colgroup><thead></thead><tbody></tbody></table></div></div>`;
+  }
+  el.innerHTML = h; document.getElementById('paginas').appendChild(el);
+  el.querySelectorAll('.cx').forEach(cx => cx.addEventListener('click', e => abrirLista(e, p, p.sl[+cx.dataset.i], cx)));
+  el.querySelector('.atual').textContent = br(BASE.atualizacao.slice(0,10)) + ' ' + BASE.atualizacao.slice(11);
+});
+// posições da página 2 conforme o original (os painéis inferiores começam em y=318/319)
+(() => { const q = id => document.getElementById(id);
+  Object.assign(q('cUlt').style,{left:'11px',top:'319px',width:'414px',height:'251px'}); q('cUlt').querySelector('svg').setAttribute('height',251);
+  Object.assign(q('bTipo').style,{left:'443px',top:'319px',width:'399px',height:'251px'});
+  Object.assign(q('cMes').style,{left:'859px',top:'318px',width:'411px',height:'251px'}); q('cMes').querySelector('svg').setAttribute('height',251);
+  Object.assign(q('tab2').style,{top:'582px',height:'127px'});
+  const cs = document.querySelectorAll('#pg2 .cartao'); [13,263,518,771,1025].forEach((x,i) => { cs[i].style.left = x+'px'; cs[i].style.width = '243px'; }); })();
+
+// ---------- listas ----------
+const palco = document.getElementById('palco'); let escala = 1;
+let listaAberta=null; const fechar=()=>{ if(listaAberta){listaAberta.remove(); listaAberta=null;} };
+document.addEventListener('click', e => { if(listaAberta && !listaAberta.contains(e.target)) fechar(); });
+function abrirLista(e, p, s, cx){
+  e.stopPropagation(); const ja = listaAberta && listaAberta.dataset.k===p.id+s.c; fechar(); if(ja) return;
+  const sel = p.f[s.c], el = document.createElement('div'); el.className='lista'; el.dataset.k = p.id+s.c;
+  const r = cx.getBoundingClientRect(), b = palco.getBoundingClientRect();
+  el.style.left=((r.left-b.left)/escala)+'px'; el.style.top=((r.bottom-b.top)/escala+1)+'px'; el.style.width=(r.width/escala)+'px';
+  el.innerHTML = (s.vals.length > 8 ? '<div class="busca"><input type="text" placeholder="Pesquisar"></div>' : '') +
+    '<label><input type="checkbox" data-v="__t"> Selecionar tudo</label>' + s.vals.map(v => `<label><input type="checkbox" data-v="${v}"> ${v}</label>`).join('');
+  palco.appendChild(el); listaAberta = el;
+  const sinc = () => el.querySelectorAll('input[type=checkbox]').forEach(i => i.checked = i.dataset.v==='__t' ? !sel.size : sel.has(i.dataset.v)); sinc();
+  el.addEventListener('change', ev => { if(ev.target.type!=='checkbox') return; const v = ev.target.dataset.v;
+    if(v==='__t') sel.clear(); else ev.target.checked?sel.add(v):sel.delete(v); if(sel.size===s.vals.length) sel.clear(); sinc(); atualizar(p); });
+  const bq = el.querySelector('.busca input'); if(bq) bq.addEventListener('input', () => { const q = bq.value.toLowerCase();
+    el.querySelectorAll('label').forEach(l => { const v = l.querySelector('input').dataset.v; l.style.display = v==='__t' || v.toLowerCase().includes(q) ? '' : 'none'; }); });
+}
+
+// filtros: as segmentações de contrato filtram contratos (e, pela relação, os acionamentos);
+// as de acionamento (mês e usuário) filtram só a tabela de acionamentos
+const passaC = (p, c) => p.sl.every(s => s.ac || !p.f[s.c].size || p.f[s.c].has(c[s.c])) && (!p.sel || p.sel.c!=='c' || c[p.sel.k]===p.sel.v);
+const passaA = (p, a) => (!p.f.mesAc || !p.f.mesAc.size || p.f.mesAc.has(a.mes)) && (!p.f.usuAc || !p.f.usuAc.size || p.f.usuAc.has(a.usu)) && (!p.sel || p.sel.c!=='a' || a[p.sel.k]===p.sel.v);
+
+function dicaEm(e, html){ const b=palco.getBoundingClientRect(), d=document.getElementById('dica'); d.style.display='block';
+  d.style.left=((e.clientX-b.left)/escala+14)+'px'; d.style.top=((e.clientY-b.top)/escala-44)+'px'; d.innerHTML=html; }
+const semDica = () => document.getElementById('dica').style.display='none';
+function ligar(svg, p, c, k){ svg.querySelectorAll('[data-v]').forEach(g => {
+  g.addEventListener('click', () => { p.sel = p.sel && p.sel.v===g.dataset.v && p.sel.k===k ? null : {c, k, v:g.dataset.v}; atualizar(p); });
+  g.addEventListener('mousemove', e => dicaEm(e, g.dataset.t)); g.addEventListener('mouseleave', semDica); }); }
+const ap = (p, k, v) => p.sel && p.sel.k===k && p.sel.v!==v ? ' class="apagado"' : '';
+const conta = (arr, k) => { const o = {}; arr.forEach(r => o[r[k]] = (o[r[k]]||0)+1); return o; };
+
+function barras(id, p, cs, k, total){
+  const it = Object.entries(conta(cs, k)).sort((a,b)=>b[1]-a[1]), max = Math.max(1,...it.map(i=>i[1])), lin = 21.4;
+  const svg = document.querySelector(`#${id} svg`); svg.setAttribute('height', Math.max(it.length*lin, 60));
+  svg.innerHTML = it.map(([n,v],i) => { const y = i*lin, w = v/max*160, rot = n.length > 25 ? n.slice(0,24)+'…' : n;
+    return `<g data-v="${n}" data-t="${n}<br><b>Total Contratos</b>: ${v} (${Math.round(v/total*100)}%)"${ap(p,k,n)} style="cursor:pointer">
+      <text x="186" y="${y+14}" text-anchor="end" fill="#fff" font-size="11" font-weight="700">${rot}</text>
+      <rect x="192" y="${y+2}" width="${w}" height="16" fill="#22266F"/><text x="${198+w}" y="${y+14}" fill="var(--destaque)" font-size="11.5" font-weight="700">${v}</text>
+      <rect x="0" y="${y}" width="392" height="${lin}" fill="transparent"/></g>`; }).join('');
+  ligar(svg, p, 'c', k);
+}
+
+function atualizar(p){
+  p.sl.forEach((s,i) => { const sel = p.f[s.c]; p.el.querySelector(`.cx[data-i="${i}"] span`).textContent = !sel.size ? 'Todos' : sel.size===1 ? [...sel][0] : 'Várias seleções'; });
+  const cs = CT.filter(c => passaC(p, c)), nms = new Set(cs.map(c=>c.nm)), cnt = f => cs.filter(f).length;
+  const venc = cnt(c=>c.stPrazo==='Vencido');
+  const F = {};
+  if(p.id==='pg1'){
+    const com = cs.filter(c=>c.atraso!=null);
+    F.total = cs.length;                                                                      // Total Contratos
+    F.indef = cnt(c=>c.stPrazo==='Indefinido');                                               // Contratos com Prazo Indefinido
+    F.defas = com.length ? Math.round(com.reduce((a,c)=>a+c.atraso,0)/com.length) : '';      // Defasagem Média Prazo (dias)
+    const vs = cs.filter(c=>c.stPrazo==='Vencido'); F.maior = vs.length ? Math.max(...vs.map(c=>c.atraso)) : '';   // Maior Atraso (dias)
+    F.semcont = `${cnt(c=>c.stPrazo==='Vencido' && c.grupo==='Nunca acionado')} / ${venc} vencidos`;               // Vencidos Sem Contato (Rótulo)
+    F.hoje = cnt(c=>c.stPrazo==='Vence hoje') || '--';                                        // Contratos Vencendo Hoje
+    // rosca: Tabela Funil × Valor Funil
+    const et = [['A Vencer','A vencer','#6EA8FE'],['Indefinido','Indefinido','#808080'],['Vencido','Vencido','#FF6161'],['Vencendo Hoje','Vence hoje','#FF9466']]
+      .map(([n,s,c]) => [n, cnt(x=>x.stPrazo===s), c, s]).filter(x=>x[1]);
+    const tot = et.reduce((a,x)=>a+x[1],0) || 1, cx = 150, cy = 190, R = 88, r = 50; let ang = -Math.PI/2, s = '';
+    const P = (rad,a) => `${cx+rad*Math.cos(a)},${cy+rad*Math.sin(a)}`;
+    et.forEach(([n,v,c,st]) => { const a2 = ang + v/tot*2*Math.PI, g = a2-ang > Math.PI ? 1 : 0, am = (ang+a2)/2;
+      const d = et.length===1 ? `M${cx},${cy-R} A${R},${R} 0 1 1 ${cx-.01},${cy-R} L${cx-.01},${cy-r} A${r},${r} 0 1 0 ${cx},${cy-r}Z` : `M${P(R,ang)} A${R},${R} 0 ${g} 1 ${P(R,a2)} L${P(r,a2)} A${r},${r} 0 ${g} 0 ${P(r,ang)}Z`;
+      s += `<path data-v="${st}" data-t="${n}<br><b>Valor Funil</b>: ${v} (${Math.round(v/tot*100)}%)"${ap(p,'stPrazo',st)} d="${d}" fill="${c}" style="cursor:pointer"/>`;
+      if(v/tot >= .04) s += `<text x="${cx+70*Math.cos(am)}" y="${cy+70*Math.sin(am)+4}" text-anchor="middle" fill="#111" font-size="12" font-weight="700" pointer-events="none">${Math.round(v/tot*100)}%</text>`;
+      ang = a2; });
+    et.forEach(([n,,c],i) => s += `<circle cx="285" cy="${178+i*27}" r="5" fill="${c}"/><text x="293" y="${183+i*27}" fill="#D5D7F0" font-size="12.5">${n}</text>`);
+    const sv = document.querySelector('#rosca svg'); sv.innerHTML = s; ligar(sv, p, 'c', 'stPrazo');
+    barras('bSeg', p, cs, 'seg', cs.length); barras('bAss', p, cs, 'ass', cs.length); barras('bNeg', p, cs, 'neg', cs.length);
+    tabela('tab1', p, [{k:'nm',t:'NMCONT'},{k:'nome',t:'NOME CLIENTE'},{k:'doc',t:'CPFCNPJ'},{k:'seg',t:'SEGMENTO'},{k:'ass',t:'ASSUNTO'},{k:'neg',t:'NEGOCIACAO',c:1},
+      {k:'prazo',t:'PRAZO',f:r=>br(r.prazo),c:1},{k:'stPrazo',t:'STATUS',c:1},{k:'atraso',t:'DIAS ATRASO',c:1,f:r=>r.atraso??''}], cs);
+  } else {
+    const as = AC.filter(a => nms.has(a.nm) && passaA(p, a));
+    // Top 3 acionadores (RANKX denso sobre o total de acionamentos por usuário)
+    const pu = Object.entries(conta(as,'usu')).sort((a,b)=>b[1]-a[1]), vals = [...new Set(pu.map(x=>x[1]))];
+    ['🥇','🥈','🥉'].forEach((m,i) => { const v = vals[i], nomes = pu.filter(x=>x[1]===v).map(x=>x[0]).sort();
+      F['top'+(i+1)] = v ? `${m} ${nomes[nomes.length-1]} — ${v.toLocaleString('pt-BR')}` : ''; });
+    F.nunca = cnt(c=>c.grupo==='Nunca acionado');
+    F.andam = cnt(c=>['Alô','Tentativa','Agenda (retorno)','Em negociação','Outros'].includes(c.grupo));
+    F.prod  = cnt(c=>['CPC','Proposta','Acordo'].includes(c.grupo));
+    F.avanc = cnt(c=>['Proposta','Acordo'].includes(c.grupo));
+    F.semret = cnt(c=>c.grupo!=='Nunca acionado' && c.diasAc > 30);
+    // Último acionamento
+    const TEMPOS = [['Até 7 dias','#7BD389'],['8-30 dias','#FFD166'],['31-90 dias','#FF9466'],['Mais de 90 dias','#FF6161'],['Nunca acionado','#9AA1D6']];
+    const ct = conta(cs,'tempo'), it = TEMPOS.filter(t=>ct[t[0]]), mx = Math.max(1,...it.map(t=>ct[t[0]]));
+    const W = 414, passo = Math.min(107, (W-60)/Math.max(it.length,1)), x0 = (W - passo*it.length)/2 + 6;
+    const svU = document.querySelector('#cUlt svg');
+    svU.innerHTML = it.map(([n,c],i) => { const v = ct[n], h = v/mx*120, x = x0 + i*passo;
+      return `<g data-v="${n}" data-t="${n}<br><b>Total Contratos</b>: ${v}"${ap(p,'tempo',n)} style="cursor:pointer"><rect x="${x}" y="${220-h}" width="${passo*.89}" height="${h}" fill="${c}"/>
+        <text x="${x+passo*.445}" y="${236-h}" text-anchor="middle" fill="#2E3192" font-size="12" font-weight="700">${v}</text>
+        <text x="${x+passo*.445}" y="${235}" text-anchor="middle" fill="#fff" font-size="9.5">${n}</text></g>`; }).join(''); ligar(svU, p, 'c', 'tempo');
+    // Tipo de acionamento
+    const tp = Object.entries(conta(as,'grupo')).sort((a,b)=>b[1]-a[1]), tmx = Math.max(1,...tp.map(x=>x[1])), svT = document.querySelector('#bTipo svg');
+    svT.setAttribute('height', Math.max(tp.length*21, 60));
+    svT.innerHTML = tp.map(([n,v],i) => { const y = i*21, w = v/tmx*170;
+      return `<g data-v="${n}" data-t="${n}<br><b>Total Acionamentos</b>: ${v}"${ap(p,'grupo',n)} style="cursor:pointer"><text x="158" y="${y+14}" text-anchor="end" fill="var(--destaque)" font-size="10.5">${n}</text>
+        <rect x="167" y="${y+2}" width="${w}" height="17" fill="#6EA8FE"/><text x="${174+w}" y="${y+15}" fill="#fff" font-size="11.5">${v}</text><rect x="0" y="${y}" width="380" height="21" fill="transparent"/></g>`; }).join('');
+    ligar(svT, p, 'a', 'grupo');
+    // Acionamentos por mês
+    const cm = conta(as,'mes'), ms = MES3.filter(m=>cm[m]), mmx = Math.max(1,...ms.map(m=>cm[m])), svM = document.querySelector('#cMes svg');
+    const pm = (411-28)/Math.max(ms.length,1);
+    svM.innerHTML = ms.map((m,i) => { const v = cm[m], h = v/mmx*115, x = 18 + i*pm;
+      return `<g data-v="${m}" data-t="${m}<br><b>Total Acionamentos</b>: ${v}"${ap(p,'mes',m)} style="cursor:pointer"><rect x="${x}" y="${228-h}" width="${pm*.9}" height="${h}" fill="#6EA8FE"/>
+        <text x="${x+pm*.45}" y="${220-h}" text-anchor="middle" fill="#fff" font-size="11.5">${v}</text>
+        <text x="${x+pm*.45}" y="${244}" text-anchor="middle" fill="var(--destaque)" font-size="11.5">${m}</text></g>`; }).join(''); ligar(svM, p, 'a', 'mes');
+    // Tabela (Acionamentos_Completos_Extendida: só as segmentações de contrato chegam nela)
+    const linhasT = AC.filter(a=>nms.has(a.nm)).concat(NUNCA.filter(a=>nms.has(a.nm)));
+    tabela('tab2', p, [{k:'nm',t:'NMCONT'},{k:'cliente',t:'NOME CLIENTE'},{k:'doc',t:'CPF CNPJ'},{k:'d',t:'DATA ACIONAMENTO',f:r=>br(r.d),c:1},{k:'h',t:'HORA ACIONAMENTO',c:1},
+      {k:'usu',t:'NOME USUARIO'},{k:'oc',t:'OCORRENCIA'},{k:'grupo',t:'STATUS'},{k:'pes',t:'PESQUISA'}], linhasT);
+  }
+  p.el.querySelectorAll('[data-m]').forEach(v => v.textContent = F[v.dataset.m]);
+}
+
+const ordens = { tab1:{k:'nome',asc:false}, tab2:{k:'d',asc:false} };
+function tabela(id, p, cols, rows){
+  const t = document.querySelector(`#${id} table`), o = ordens[id];
+  t.tHead.innerHTML = '<tr>'+cols.map(c=>`<th data-k="${c.k}" style="position:sticky">${c.t}<span class="seta">${o.k===c.k?(o.asc?'▲':'▼'):''}</span></th>`).join('')+'</tr>';
+  t.tHead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => { ordens[id] = {k:th.dataset.k, asc: o.k===th.dataset.k ? !o.asc : false}; atualizar(p); }));
+  const ord = [...rows].sort((a,b) => { const va = a[o.k] ?? '', vb = b[o.k] ?? ''; let c = typeof va==='number' && typeof vb==='number' ? va-vb : String(va).localeCompare(String(vb),'pt');
+    if(!c && o.k==='d') c = String(a.h).localeCompare(String(b.h)); return o.asc?c:-c; });
+  t.tBodies[0].innerHTML = ord.slice(0,400).map(r => '<tr>'+cols.map(c=>`<td class="${c.c?'c':''}">${c.f?c.f(r):(r[c.k]??'')}</td>`).join('')+'</tr>').join('');
+}
+
+document.getElementById('abas').innerHTML = PAGS.map(p=>`<a href="#${p.id}" data-p="${p.id}">${p.nome}</a>`).join('') + '<span class="nota">Dados fictícios · réplica do painel Power BI</span>';
+function mostrar(){ const p = PAGS.find(x=>x.id===location.hash.slice(1)) || PAGS[0];
+  PAGS.forEach(x => x.el.classList.toggle('ativa', x===p)); document.querySelectorAll('#abas a').forEach(a => a.classList.toggle('ativa', a.dataset.p===p.id));
+  fechar(); semDica(); atualizar(p); }
+addEventListener('hashchange', mostrar);
+function ajustar(){ escala = Math.min(innerWidth/1280, innerHeight/764); palco.style.transform = `scale(${escala})`;
+  palco.style.left = ((innerWidth-1280*escala)/2)+'px'; palco.style.top = ((innerHeight-764*escala)/2)+'px'; }
+addEventListener('resize', () => { fechar(); ajustar(); }); ajustar(); mostrar();
+</script>
+</body>
+</html>
