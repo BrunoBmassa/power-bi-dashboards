@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Acordos — dados fictícios</title>
+<style>
+  __FONTES__
+  /* No original, laranja e azul são as cores do banco cliente; aqui foram trocadas. Ajuste nas variáveis. */
+  :root{
+    --destaque:#2E7D32;      /* cartões e segmentações (original: laranja do cliente) */
+    --painel:#4F9654;        /* fundo dos gráficos: destaque a 80% sobre o cinza */
+    --escuro:#0D2B5E;        /* títulos e barras (original: azul do cliente) */
+    --neutro:#93939C;        /* fim do gradiente das barras */
+    --borda:#1B4D2A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#E9E9E9;overflow:hidden;font-family:Arial,"Liberation Sans",Helvetica,sans-serif}
+  #palco{position:absolute;width:1280px;height:764px;transform-origin:0 0}
+  .pagina{position:absolute;left:0;top:0;width:1280px;height:720px;background:#CCCCCC;display:none;overflow:hidden}
+  .pagina.ativa{display:block}
+  .abs{position:absolute}
+  .din{font-family:"Barlow","DIN","Segoe UI",sans-serif}
+  .titulo{left:331px;top:2px;width:950px;text-align:center;color:var(--escuro);font-size:68px;line-height:76px;white-space:nowrap}
+  .titulo b{font-weight:700}.titulo span{font-weight:400;letter-spacing:.5px}
+  .secao{color:var(--escuro);font-size:41px;font-weight:700;letter-spacing:.2px}
+  /* cartões */
+  .cartao{background:var(--destaque);border:1px solid var(--borda);border-radius:3px;text-align:center;color:#fff}
+  .cartao .t{color:var(--escuro);font-weight:700;font-size:21.5px;line-height:25px;padding-top:4px}
+  .cartao .v{font-weight:700;font-size:42px;line-height:48px}
+  /* segmentações */
+  .slicer{background:var(--destaque);border:2px solid #fff;border-radius:4px;padding:3px 6px 0}
+  .slicer .rot{color:#fff;font-size:12.5px}
+  .slicer .cx{margin-top:9px;height:24px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:11.5px;color:var(--escuro);cursor:pointer;user-select:none}
+  .slicer .cx svg{width:13px;height:8px;flex:none}
+  .lista{position:absolute;z-index:20;background:#fff;border:1px solid #C8C6C4;max-height:300px;overflow:auto;font-size:12.5px;box-shadow:0 6px 16px rgba(0,0,0,.25);color:#252423}
+  .lista label{display:flex;align-items:center;gap:7px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .lista label:hover{background:#F3F2F1}
+  .lista input{accent-color:var(--escuro);margin:0}
+  /* segmentação de meses em blocos */
+  .meses{background:var(--destaque);border:1px solid #fff;border-radius:4px;display:flex;justify-content:center;align-items:center;gap:2px;padding:0 28px}
+  .meses div{flex:1;height:30px;background:#fff;color:var(--escuro);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;border:1px solid #D9D9D9}
+  .meses div.sel{background:var(--escuro);color:#fff}
+  /* gráficos */
+  .graf{background:var(--painel);border:1px solid var(--borda);border-radius:3px}
+  .graf svg text{font-family:Arial,"Liberation Sans",sans-serif}
+  .rolo{position:absolute;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#A9A9A9 rgba(255,255,255,.35)}
+  .rolo::-webkit-scrollbar{width:8px}.rolo::-webkit-scrollbar-thumb{background:#A9A9A9;border-radius:4px}.rolo::-webkit-scrollbar-track{background:rgba(255,255,255,.35)}
+  /* tabela */
+  #tab4{background:var(--destaque);border-radius:2px}
+  #tab4 .rolo{inset:4px 6px 4px 6px;background:#999999}
+  table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;color:#fff}
+  thead th{position:sticky;top:0;background:#999999;font-weight:700;padding:4px 4px 12px;cursor:pointer;white-space:nowrap;border-bottom:1px solid #2E75B6}
+  thead th .seta{position:absolute;left:50%;bottom:1px;font-size:9px;transform:translateX(-50%)}
+  tbody td{text-align:center;height:18.8px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #fff}
+  tbody tr:nth-child(odd) td{background:#808080}
+  tbody tr:nth-child(even) td{background:#666666}
+  tbody tr:hover td{background:#5A6E86}
+  .apagado{opacity:.4}
+  .dica{position:absolute;z-index:30;pointer-events:none;background:#fff;border:1px solid #C8C6C4;color:#252423;font-size:13px;padding:6px 9px;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap;display:none}
+  /* abas de página */
+  #abas{position:absolute;left:0;top:720px;width:1280px;height:44px;background:#F3F2F1;border-top:1px solid #D2D0CE;display:flex;align-items:flex-end;gap:2px;padding:0 10px}
+  #abas a{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;color:#605E5C;padding:9px 16px 10px;text-decoration:none;border-bottom:3px solid transparent}
+  #abas a.ativa{color:#252423;font-weight:600;border-bottom-color:var(--destaque);background:#fff}
+  #abas .nota{margin-left:auto;align-self:center;font-family:"Segoe UI",Arial,sans-serif;font-size:11px;color:#A19F9D}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="paginas"></div>
+  <nav id="abas"></nav>
+  <div class="dica" id="dica"></div>
+</div>
+
+<!-- cabeçalho comum: marcas fictícias no lugar do logo do banco cliente e do escritório -->
+<template id="cabecalho">
+  <svg class="abs" style="left:22px;top:6px" width="82" height="82" viewBox="0 0 82 82" aria-label="Banco Exemplo">
+    <defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6FB6"/><stop offset=".55" stop-color="#0D2B5E"/><stop offset="1" stop-color="#081B3D"/></linearGradient></defs>
+    <rect x="1" y="1" width="80" height="80" rx="11" fill="url(#gm)" stroke="#0A1F45"/>
+    <path d="M23 54V36l18-11 18 11v18M31 54V40h20v14" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <text x="41" y="72" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Arial">BANCO EX.</text>
+  </svg>
+  <div class="abs din" style="left:140px;top:12px;width:170px;color:#111;line-height:.88">
+    <div style="font-size:36px;font-weight:400;letter-spacing:-.5px">Escritório</div>
+    <div style="font-size:36px;font-weight:400;letter-spacing:-.5px">Exemplo</div>
+    <div style="font-size:9.5px;letter-spacing:5.4px;margin-top:9px;padding-left:24px">ADVOGADOS</div>
+  </div>
+  <div class="abs din titulo"><b>Acordos</b><span> - Planos Econômicos</span></div>
+</template>
+
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const DADOS = JSON.parse(document.getElementById('dados').textContent);
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+DADOS.forEach(r => { r.ano = r.data.slice(0,4); r.mes = MESES[+r.data.slice(5,7)-1]; r.dataBR = r.data.slice(8)+'/'+r.data.slice(5,7)+'/'+r.ano; });
+const brl = (v,d=2) => 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mil = v => v.toLocaleString('pt-BR');
+const META_ANUAL = 2400;   // medida Meta_Anual
+const NEGS = [...new Set(DADOS.map(r=>r.neg1))].sort((a,b)=>a.localeCompare(b,'pt'));
+const ANOS = [...new Set(DADOS.map(r=>r.ano))].sort();
+const palco = document.getElementById('palco'); let escala = 1;
+
+// ---------- páginas ----------
+const PAGS = [
+  {id:'pg1', nome:'Panorama Geral', secao:[44,212], slicers:[{c:'neg1',rot:'Negociador',x:1036,y:212,w:127,h:63,ini:[]},{c:'ano',rot:'Ano',x:1163,y:212,w:75,h:64,ini:['2026'],unico:1}],
+   cartoes:[{t:'Valor total dos acordos',m:'valor',x:44,y:288,w:432,h:114},{t:'Acordos por pastas',m:'pastas',x:501,y:288,w:238,h:114},
+            {t:'Quantidade Acordos',m:'qtd',x:765,y:288,w:243,h:115},{t:'Meta Anual',m:'meta',x:1036,y:285,w:201,h:117}]},
+  {id:'pg2', nome:'Visão Geral Negociadores', secao:[50,212], slicers:[{c:'mes',rot:'Mês',x:983,y:212,w:149,h:64,ini:['Dezembro'],unico:1,vals:MESES},{c:'ano',rot:'Ano',x:1132,y:212,w:101,h:64,ini:['2026'],unico:1}],
+   cartoes:[{t:'Valor total dos acordos',m:'valor0',x:50,y:283,w:383,h:114},{t:'Acordos por pastas',m:'pastas',x:458,y:282,w:235,h:115},
+            {t:'Quantidade<br>Acordos',m:'qtd',x:722,y:282,w:237,h:115},{t:'Meta Anual',m:'meta',x:983,y:282,w:247,h:116}]},
+  {id:'pg3', nome:'Acordos por Frente', secao:[44,205], slicers:[{c:'neg1',rot:'Negociador',x:1027,y:205,w:136,h:64,ini:[]},{c:'ano',rot:'Ano',x:1174,y:205,w:74,h:64,ini:['2026'],unico:1}],
+   meses:{x:44,y:278,w:1204,h:48}, cartoes:[]},
+  {id:'pg4', nome:'Relação de Acordos', secao:[44,205], fundo:'#B3B3B3', slicers:[{c:'neg1',rot:'Negociador',x:1005,y:206,w:132,h:62,ini:[],centro:1},{c:'ano',rot:'Ano',x:1150,y:205,w:82,h:62,ini:['2026'],unico:1,centro:1}],
+   meses:{x:44,y:278,w:1187,h:48}, cartoes:[]},
+];
+const seta = '<svg viewBox="0 0 13 8"><path d="M1 1l5.5 5.5L12 1" fill="none" stroke="#0D2B5E" stroke-width="1.2"/></svg>';
+const cab = document.getElementById('cabecalho').innerHTML;
+PAGS.forEach((p,pi) => {
+  p.filtros = {}; p.sel = null; p.mesesSel = new Set();
+  p.slicers.forEach(s => { p.filtros[s.c] = new Set(s.ini); s.vals = s.vals || (s.c==='ano' ? ANOS : NEGS); });
+  const el = document.createElement('div'); el.className='pagina'; el.id=p.id; if(p.fundo) el.style.background=p.fundo;
+  let h = cab.replaceAll('id="gm"', `id="gm${pi}"`).replaceAll('url(#gm)', `url(#gm${pi})`) + `<div class="abs din secao" style="left:${p.secao[0]}px;top:${p.secao[1]+14}px">${p.nome}</div>`;
+  h += p.slicers.map((s,si)=>`<div class="abs slicer" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px${s.centro?';text-align:center':''}">
+      <div class="rot">${s.rot}</div><div class="cx" data-s="${si}"><span></span>${seta}</div></div>`).join('');
+  h += p.cartoes.map(c=>`<div class="abs cartao" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px">
+      <div class="t">${c.t}</div><div class="v" data-m="${c.m}" style="padding-top:${c.t.includes('<br>')?0:14}px"></div></div>`).join('');
+  if(p.meses) h += `<div class="abs meses" style="left:${p.meses.x}px;top:${p.meses.y}px;width:${p.meses.w}px;height:${p.meses.h}px">${MESES.map(m=>`<div data-m="${m}">${m}</div>`).join('')}</div>`;
+  if(pi<2) h += `<div class="abs graf" id="g${pi+1}" style="left:${pi?50:45}px;top:${pi?413:414}px;width:${pi?1181:1193}px;height:${pi?261:263}px"><svg width="${pi?1181:1193}" height="${pi?261:263}"></svg></div>`;
+  if(pi===2) h += `<div class="abs graf" id="g3" style="left:44px;top:347px;width:1203px;height:346px"><div class="rolo" style="left:0;right:6px;top:14px;bottom:8px"><svg width="1190"></svg></div></div>`;
+  if(pi===3) h += `<div class="abs" id="tab4" style="left:44px;top:326px;width:1187px;height:362px"><div class="rolo"><table><colgroup>
+      <col style="width:154px"><col style="width:122px"><col style="width:297px"><col style="width:151px"><col></colgroup><thead></thead><tbody></tbody></table></div></div>`;
+  el.innerHTML = h; document.getElementById('paginas').appendChild(el); p.el = el;
+  el.querySelectorAll('.cx').forEach(cx => cx.addEventListener('click', e => abrirLista(e, p, p.slicers[+cx.dataset.s], cx)));
+  el.querySelectorAll('.meses div').forEach(d => d.addEventListener('click', e => {
+    const m=d.dataset.m; if(e.ctrlKey||e.metaKey){ p.mesesSel.has(m)?p.mesesSel.delete(m):p.mesesSel.add(m); }
+    else { const so = p.mesesSel.size===1 && p.mesesSel.has(m); p.mesesSel.clear(); if(!so) p.mesesSel.add(m); }
+    atualizar(p); }));
+});
+
+// ---------- listas das segmentações ----------
+let listaAberta=null; const fechar=()=>{ if(listaAberta){listaAberta.remove(); listaAberta=null;} };
+document.addEventListener('click', e => { if(listaAberta && !listaAberta.contains(e.target)) fechar(); });
+function abrirLista(e, p, s, cx){
+  e.stopPropagation(); const ja = listaAberta && listaAberta.dataset.k===p.id+s.c; fechar(); if(ja) return;
+  const sel = p.filtros[s.c], el = document.createElement('div'); el.className='lista'; el.dataset.k=p.id+s.c;
+  const r = cx.getBoundingClientRect(), b = palco.getBoundingClientRect();
+  el.style.left=((r.left-b.left)/escala)+'px'; el.style.top=((r.bottom-b.top)/escala+1)+'px'; el.style.minWidth=(r.width/escala)+'px';
+  el.innerHTML = (s.unico ? '' : '<label><input type="checkbox" data-v="__t"> Selecionar tudo</label>') +
+    s.vals.map(v => `<label><input type="${s.unico?'radio':'checkbox'}" name="r${p.id}${s.c}" data-v="${v}"> ${v}</label>`).join('');
+  palco.appendChild(el); listaAberta=el;
+  const sinc = () => el.querySelectorAll('input').forEach(i => i.checked = i.dataset.v==='__t' ? !sel.size : sel.has(i.dataset.v)); sinc();
+  el.addEventListener('change', ev => { const v=ev.target.dataset.v;
+    if(s.unico){ sel.clear(); sel.add(v); }
+    else if(v==='__t') sel.clear(); else ev.target.checked?sel.add(v):sel.delete(v);
+    if(!s.unico && sel.size===s.vals.length) sel.clear(); sinc(); atualizar(p); });
+}
+
+// ---------- dados filtrados ----------
+const linhas = (p, ign) => DADOS.filter(r =>
+  p.slicers.every(s => !p.filtros[s.c].size || p.filtros[s.c].has(r[s.c])) &&
+  (!p.mesesSel.size || p.mesesSel.has(r.mes)) &&
+  (ign || !p.sel || r[p.sel.c]===p.sel.v));
+
+// gradiente do mínimo ao máximo (formatação condicional das barras)
+function mistura(a, b, t){ const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)); const A=h(a), B=h(b);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function dicaEm(e, html){ const b=palco.getBoundingClientRect(); const d=document.getElementById('dica'); d.style.display='block';
+  d.style.left=((e.clientX-b.left)/escala+14)+'px'; d.style.top=((e.clientY-b.top)/escala-46)+'px'; d.innerHTML=html; }
+const semDica = () => document.getElementById('dica').style.display='none';
+
+// colunas verticais (páginas 1 e 2)
+function colunas(p, id, campo, itens, gradiente, linhaRef){
+  const g = document.getElementById(id), svg = g.querySelector('svg'), W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+  const base = H - 36, topo = 30, max = Math.max(1, ...itens.map(i=>i[1]), linhaRef||0);
+  const n = gradiente ? Math.max(itens.length, 6) : itens.length, passo = (W - 70) / n, larg = passo * (gradiente ? .77 : .78);
+  const x0 = gradiente ? 80 : 47, mn = Math.min(...itens.map(i=>i[1]));
+  let s = '';
+  itens.forEach(([nome, v], i) => {
+    const x = x0 + i*passo, h = v/max*(base-topo), cor = gradiente ? mistura(css('--neutro'), css('--escuro'), max===mn?1:(v-mn)/(max-mn)) : css('--escuro');
+    const ap = p.sel && p.sel.v!==nome ? ' class="apagado"' : '';
+    s += `<g${ap} data-n="${nome}" style="cursor:pointer"><rect x="${x}" y="${base-h}" width="${larg}" height="${h}" fill="${cor}" stroke="#fff" stroke-width="1"/>
+      <text x="${x+larg/2}" y="${base-h-8}" text-anchor="middle" fill="#D9D9D9" font-size="${gradiente?13:14.5}" font-weight="700">${v}</text>
+      <text x="${x+larg/2}" y="${base+(gradiente?17:20)}" text-anchor="middle" fill="#fff" font-size="${gradiente?11:15}" font-weight="700">${nome}</text>
+      <rect x="${x-4}" y="${topo-20}" width="${larg+8}" height="${base-topo+44}" fill="transparent"/></g>`;
+  });
+  if(linhaRef) s += `<line x1="6" x2="${W-6}" y1="${base-linhaRef/max*(base-topo)}" y2="${base-linhaRef/max*(base-topo)}" stroke="#70B0E0" stroke-width="3" pointer-events="none"/>`;
+  svg.innerHTML = s;
+  svg.querySelectorAll('g[data-n]').forEach(gr => {
+    gr.addEventListener('click', () => { p.sel = p.sel && p.sel.v===gr.dataset.n ? null : {c:campo, v:gr.dataset.n}; atualizar(p); });
+    gr.addEventListener('mousemove', e => dicaEm(e, `${gr.dataset.n}<br><b>Qtd_Acordos_Total</b>: ${itens.find(i=>i[0]===gr.dataset.n)[1]}`));
+    gr.addEventListener('mouseleave', semDica); });
+}
+
+// barras horizontais (página 3)
+function barras(p, rs){
+  const agg = {}; rs.forEach(r => agg[r.frente] = (agg[r.frente]||0) + 1);
+  const it = Object.entries(agg).sort((a,b)=>b[1]-a[1]), max = it.length ? it[0][1] : 1, mn = it.length ? it[it.length-1][1] : 0;
+  const svg = document.querySelector('#g3 svg'), lin = 21.6; svg.setAttribute('height', Math.max(320, it.length*lin + 10));
+  svg.innerHTML = it.map(([n,v],i) => { const y = 4 + i*lin, w = Math.max(1, v/max*968), t = max===mn?1:(v-mn)/(max-mn);
+    const rot = n.length > 22 ? n.slice(0,20)+'…' : n;
+    return `<g data-n="${n}" data-v="${v}"><text x="221" y="${y+12.5}" text-anchor="end" fill="#fff" font-size="13.5" font-weight="700">${rot}</text>
+      <rect x="231" y="${y+1}" width="${w}" height="15" fill="${mistura(css('--neutro'), css('--escuro'), t)}" stroke="#fff" stroke-width="1"/>
+      <rect x="0" y="${y}" width="1200" height="${lin}" fill="transparent"/></g>`; }).join('');
+  svg.querySelectorAll('g').forEach(g => { g.addEventListener('mousemove', e => dicaEm(e, `${g.dataset.n}<br><b>Qtd_Acordos_Total</b>: ${g.dataset.v}`)); g.addEventListener('mouseleave', semDica); });
+}
+
+// tabela (página 4)
+let ordem = {k:'data', asc:false};
+const COLS = [{k:'id',t:'Nº Acordo'},{k:'data',t:'Data'},{k:'frente',t:'Frente'},{k:'valor',t:'Valor Acordo'},{k:'neg1',t:'Negociador'}];
+function tabela(p, rs){
+  const tb = document.querySelector('#tab4 table');
+  tb.tHead.innerHTML = '<tr>'+COLS.map(c=>`<th data-k="${c.k}" style="position:sticky">${c.t}<span class="seta">${ordem.k===c.k?(ordem.asc?'▲':'▼'):''}</span></th>`).join('')+'</tr>';
+  tb.tHead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => { ordem = {k:th.dataset.k, asc: ordem.k===th.dataset.k ? !ordem.asc : false}; atualizar(p); }));
+  const ord = [...rs].sort((a,b) => { const va=a[ordem.k], vb=b[ordem.k];
+    const c = typeof va==='number' ? va-vb : ordem.k==='id' ? (BigInt(va) > BigInt(vb) ? 1 : -1) : String(va).localeCompare(String(vb),'pt'); return ordem.asc?c:-c; });
+  tb.tBodies[0].innerHTML = ord.map(r => `<tr><td>${r.id}</td><td>${r.dataBR}</td><td>${r.frente}</td><td>${brl(r.valor)}</td><td>${r.neg1}</td></tr>`).join('');
+}
+
+// ---------- atualização ----------
+function atualizar(p){
+  p.slicers.forEach((s,si) => { const sel = p.filtros[s.c];
+    p.el.querySelector(`.cx[data-s="${si}"] span`).textContent = !sel.size ? 'Todos' : sel.size===1 ? [...sel][0] : 'Várias seleções'; });
+  p.el.querySelectorAll('.meses div').forEach(d => d.classList.toggle('sel', p.mesesSel.has(d.dataset.m)));
+  const rs = linhas(p);
+  const M = { valor: brl(rs.reduce((s,r)=>s+r.valor,0)),                          // TotalAcordos
+              valor0: brl(rs.reduce((s,r)=>s+r.valor,0), 0),
+              pastas: mil(new Set(rs.map(r=>r.id)).size),                          // Qtd_Acordos_Distintos
+              qtd: String(rs.length),                                              // Qtd_Acordos_Total
+              meta: (rs.length/META_ANUAL*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%' };  // Percentual_Meta_Atingida
+  p.el.querySelectorAll('.cartao .v').forEach(v => v.textContent = M[v.dataset.m]);
+  const todos = linhas(p, true);
+  if(p.id==='pg1'){ const c = {}; todos.forEach(r => c[r.mes]=(c[r.mes]||0)+1);
+    colunas(p, 'g1', 'mes', MESES.filter(m=>c[m]).map(m=>[m,c[m]]), false, 200); }
+  if(p.id==='pg2'){ const c = {}; todos.forEach(r => c[r.neg1]=(c[r.neg1]||0)+1);
+    colunas(p, 'g2', 'neg1', Object.entries(c).sort((a,b)=>b[1]-a[1]), true); }
+  if(p.id==='pg3') barras(p, rs);
+  if(p.id==='pg4') tabela(p, rs);
+}
+
+// ---------- navegação ----------
+document.getElementById('abas').innerHTML = PAGS.map(p=>`<a href="#${p.id}" data-p="${p.id}">${p.nome}</a>`).join('') + '<span class="nota">Dados fictícios · réplica do painel Power BI</span>';
+function mostrar(){ const id = (location.hash.slice(1) || 'pg1'); const p = PAGS.find(x=>x.id===id) || PAGS[0];
+  PAGS.forEach(x => x.el.classList.toggle('ativa', x===p)); document.querySelectorAll('#abas a').forEach(a => a.classList.toggle('ativa', a.dataset.p===p.id));
+  fechar(); semDica(); atualizar(p); }
+addEventListener('hashchange', mostrar);
+function ajustar(){ escala = Math.min(innerWidth/1280, innerHeight/764); palco.style.transform = `scale(${escala})`;
+  palco.style.left = ((innerWidth-1280*escala)/2)+'px'; palco.style.top = ((innerHeight-764*escala)/2)+'px'; }
+addEventListener('resize', () => { fechar(); ajustar(); }); ajustar(); mostrar();
+</script>
+</body>
+</html>
