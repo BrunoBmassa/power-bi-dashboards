@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mensuração RCS — dados fictícios</title>
+<style>
+  __FONTES__
+  :root{--faixa:#1A293B;--painel:#141F2E;--ouro:#E0B064;--texto:#C9CED6;--branco:#FFFFFF}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0A121C;font-family:DIN,"D-DIN",Barlow,"Segoe UI",Arial,sans-serif;overflow:hidden}
+  #palco{position:absolute;width:1920px;height:1124px;transform-origin:0 0}
+  .pagina{position:absolute;left:0;top:0;width:1920px;height:1080px;background:linear-gradient(180deg,#172739 0%,#122030 45%,#0B1725 100%);color:var(--texto);display:none;overflow:hidden}
+  .pagina.ativa{display:block}
+  .abs{position:absolute}
+  .marca{left:0;top:6px;height:107px;display:flex;align-items:center;gap:12px;padding-left:4px;z-index:2;transform:scale(.84);transform-origin:0 50%}
+  .sep{width:3px;height:62px;background:#fff;border-radius:1px}
+  .forma{background:var(--faixa);border-radius:22px}
+  .h-rcs{color:#fff;font-weight:700;text-align:center}
+  /* segmentações */
+  .slicer{background:var(--painel);border-radius:4px}
+  .slicer .rot{text-align:center;font-size:23px;color:var(--texto);margin-top:2px;letter-spacing:.3px}
+  .slicer .caixa{margin:4px 8px 0;height:32px;border:1px solid #C9CED6;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 7px;font-size:19px;color:var(--texto);cursor:pointer;user-select:none;letter-spacing:.3px}
+  .slicer .caixa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slicer .caixa svg{width:22px;height:14px;flex:none}
+  .slicer .caixa.ativo{border-color:var(--ouro)}
+  .lista{position:absolute;z-index:20;background:#1B2A3D;border:1px solid #8C9AAA;max-height:420px;overflow:auto;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.5);color:var(--texto)}
+  .lista label{display:flex;align-items:center;gap:9px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+  .lista label:hover{background:#24384F}
+  .lista input[type=checkbox]{accent-color:var(--ouro);margin:0;width:15px;height:15px}
+  .lista .busca{position:sticky;top:0;background:#1B2A3D;padding:7px;border-bottom:1px solid #2C3E55}
+  .lista .busca input{width:100%;background:#142133;border:1px solid #445468;color:var(--texto);font:inherit;padding:4px 7px}
+  /* cartões */
+  .cartao{background:#101E2D;border-radius:4px;overflow:hidden}
+  .cartao .cab{height:31px;background:var(--faixa);text-align:center;font-size:23px;line-height:31px;letter-spacing:.4px}
+  .cartao .val{text-align:center;font-size:46px;font-weight:500;color:#fff;margin-top:42px;letter-spacing:1px}
+  /* funil */
+  #funil{left:508px;top:249px;width:1389px;height:805px;background:var(--painel);border-radius:4px}
+  #funil .cab{height:41px;background:var(--faixa);text-align:center;font-size:24px;line-height:41px;letter-spacing:.4px;border-radius:4px 4px 0 0}
+  #funil svg text{font-family:inherit}
+  .dica{position:absolute;z-index:30;pointer-events:none;background:#24384F;border:1px solid #5A6E86;color:#E8ECF1;font-size:16px;padding:7px 10px;border-radius:2px;white-space:nowrap;display:none}
+  /* tabela */
+  #tabela{left:6px;top:288px;width:1908px;height:769px;background:var(--faixa);border-radius:4px}
+  #tabela .rolo{position:absolute;inset:6px 14px 16px 8px;overflow:auto;scrollbar-width:thin;scrollbar-color:#9DA3AA transparent}
+  #tabela .rolo::-webkit-scrollbar{width:8px;height:8px}#tabela .rolo::-webkit-scrollbar-thumb{background:#9DA3AA;border-radius:4px}
+  table{border-collapse:collapse;font-size:19.5px;letter-spacing:.3px;min-width:1990px;table-layout:fixed}
+  thead th{position:sticky;top:0;background:var(--faixa);color:#EEF1F5;font-weight:500;text-align:left;padding:6px 6px 14px;border-bottom:1px solid #C9CED6;cursor:pointer;white-space:nowrap}
+  thead th .seta{position:absolute;left:12px;bottom:1px;font-size:10px;line-height:10px;color:#EEF1F5}
+  tbody td{padding:0 6px;height:27.5px;color:#9DB4C9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  tbody tr:nth-child(odd) td{background:#16243A}
+  tbody tr:nth-child(even) td{background:#1A293B}
+  tbody tr:hover td{background:#22354D}
+  /* abas de página */
+  #abas{position:absolute;left:0;top:1080px;width:1920px;height:44px;background:#0F1824;display:flex;align-items:stretch;padding-left:16px;gap:4px;border-top:1px solid #22324A}
+  #abas button{background:none;border:0;color:#8E9BAC;font:inherit;font-size:18px;padding:0 22px;cursor:pointer;border-bottom:3px solid transparent}
+  #abas button.ativa{color:#fff;border-bottom-color:var(--ouro)}
+  #abas .nota{margin-left:auto;align-self:center;color:#5F7189;font-size:14px;padding-right:18px}
+</style>
+</head>
+<body>
+<div id="palco">
+  <template id="cabecalho">
+    <div class="abs marca">
+      <svg width="96" height="96" viewBox="0 0 96 96" aria-label="Cooperativa Exemplo">
+        <path d="M48 6a42 42 0 0 1 42 42" fill="none" stroke="#F2A93B" stroke-width="9"/>
+        <path d="M90 48a42 42 0 0 1-42 42" fill="none" stroke="#2FA4D9" stroke-width="9"/>
+        <path d="M48 90A42 42 0 0 1 6 48" fill="none" stroke="#3DAA55" stroke-width="9"/>
+        <path d="M6 48A42 42 0 0 1 48 6" fill="none" stroke="#1E7FC4" stroke-width="9"/>
+        <circle cx="48" cy="48" r="30" fill="#0F3B4A"/>
+        <path d="M48 26L33 66h8l7-20 7 20h8z" fill="#fff"/>
+      </svg>
+      <div style="line-height:1;color:#fff;margin-left:-4px">
+        <div style="font-size:19px;font-weight:700;letter-spacing:1px">CENTRAL</div>
+        <div style="font-size:52px;font-weight:700;letter-spacing:.5px">COOPEX</div>
+      </div>
+      <div class="sep"></div>
+      <div style="line-height:.95;color:#fff;text-align:center">
+        <div style="font-size:42px;font-weight:400">Escritório</div>
+        <div style="font-size:42px;font-weight:400">Exemplo</div>
+        <div style="font-size:12px;letter-spacing:7px;margin-top:5px">ADVOGADOS</div>
+      </div>
+      <div class="sep"></div>
+      <svg width="140" height="74" viewBox="0 0 140 74" aria-label="Equipe de dados">
+        <g fill="none" stroke="#fff" stroke-width="3"><circle cx="12" cy="20" r="4"/><circle cx="12" cy="54" r="4"/><path d="M16 20h14v34H16M30 37h12"/></g>
+        <text x="46" y="60" fill="#fff" font-size="54" font-weight="700" font-family="Barlow,Arial">D</text>
+        <g fill="#fff"><rect x="92" y="44" width="8" height="16"/><rect x="104" y="34" width="8" height="26"/><rect x="116" y="24" width="8" height="36"/></g>
+        <path d="M88 34l14-11 9 6 19-16" fill="none" stroke="#fff" stroke-width="3"/>
+      </svg>
+    </div>
+  </template>
+
+  <!-- PÁGINA 1 -->
+  <section class="pagina ativa" id="pg1" data-nome="Resumo dos Resultados">
+    <div class="abs forma" style="left:639px;top:15px;width:1258px;height:172px"></div>
+    <div class="abs h-rcs" style="left:681px;top:20px;width:200px;font-size:52px">RCS</div>
+    <div class="abs h-rcs" style="left:651px;top:96px;width:260px;font-size:46px">Mensuração</div>
+    <div class="slicers"></div>
+    <div class="abs cartao" style="left:31px;top:327px;width:440px;height:170px"><div class="cab">% Enviadas x Entregues</div><div class="val" id="k1">—</div></div>
+    <div class="abs cartao" style="left:31px;top:542px;width:440px;height:170px"><div class="cab">% Lidas x Entregues</div><div class="val" id="k2">—</div></div>
+    <div class="abs cartao" style="left:31px;top:757px;width:440px;height:170px"><div class="cab">% Respondidas x Lidas</div><div class="val" id="k3">—</div></div>
+    <div class="abs" id="funil"><div class="cab">Disparadas, Enviadas, Entregues, Lidas e Respondidas</div>
+      <svg width="1389" height="764" style="position:absolute;left:0;top:41px"></svg></div>
+    <div class="dica" id="dica"></div>
+  </section>
+
+  <!-- PÁGINA 2 -->
+  <section class="pagina" id="pg2" data-nome="Rastreio de Interações">
+    <div class="abs forma" style="left:577px;top:5px;width:1338px;height:236px"></div>
+    <div class="abs h-rcs" style="left:624px;top:30px;width:200px;font-size:52px">RCS</div>
+    <div class="abs h-rcs" style="left:594px;top:136px;width:260px;font-size:46px">Mensuração</div>
+    <div class="slicers"></div>
+    <div class="abs" id="tabela"><div class="rolo"><table><colgroup></colgroup><thead></thead><tbody></tbody></table></div></div>
+  </section>
+
+  <nav id="abas"><span class="nota">Dados fictícios · réplica do painel Power BI</span></nav>
+</div>
+
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const DADOS = JSON.parse(document.getElementById('dados').textContent);
+const fmtData = s => s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const pct = v => (v*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+// colunas calculadas do modelo (FaseCorrigida, SituacaoCorrigida, FaixaAtrasoCorrigida)
+const FASE = {Judi:'Judicial', Extra:'Extrajudicial', Colchao:'Colchão', Judicial:'Judicial', Extrajudicial:'Extrajudicial'};
+DADOS.forEach(r => { r.faseC = FASE[r.fase]||r.fase; r.situacaoC = r.situacao==='Prejuizo'?'Prejuízo':r.situacao; r.faixaC = r.faixa.startsWith('Acima')? r.faixa+' dias' : r.faixa+' dias'; });
+
+document.querySelectorAll('.pagina').forEach(p => p.prepend(document.getElementById('cabecalho').content.cloneNode(true)));
+
+// ---------- segmentações (cada página com as suas, como no Power BI) ----------
+const PAGINAS = {
+  pg1: {slicers:[
+    {rot:'Fase', campo:'faseC', x:934, y:38, w:220, h:112}, {rot:'Cooperativa', campo:'coop', x:1172, y:38, w:220, h:112},
+    {rot:'Faixa de Atraso', campo:'faixaC', x:1410, y:38, w:220, h:112, ordem:'faixa'}, {rot:'Data', campo:'data', x:1648, y:38, w:220, h:112, data:true}]},
+  pg2: {slicers:[
+    {rot:'Situação', campo:'situacaoC', x:809, y:17, w:270, h:100}, {rot:'Fase', campo:'faseC', x:1104, y:17, w:270, h:100},
+    {rot:'Cooperativa', campo:'coop', x:1391, y:17, w:242, h:100}, {rot:'Data', campo:'data', x:1661, y:17, w:244, h:100, data:true, inicial:'ultimos'},
+    {rot:'Faixa de Atraso', campo:'faixaC', x:941, y:129, w:270, h:100, ordem:'faixa'}, {rot:'Tipo Interação', campo:'tipo', x:1235, y:132, w:270, h:100},
+    {rot:'Status', campo:'status', x:1524, y:131, w:270, h:100}]},
+};
+const ORDEM_FAIXA = ['0 a 180','181 a 360','361 a 540','541 a 720','721 a 1080','1081 a 1800','Acima de 1800'];
+const seta = '<svg viewBox="0 0 22 14"><path d="M1 2l10 10 10-10" fill="none" stroke="#C9CED6" stroke-width="1.8"/></svg>';
+for (const [id, pg] of Object.entries(PAGINAS)) {
+  pg.filtros = {};
+  pg.slicers.forEach((s,i) => {
+    s.idx = i; s.pag = id; pg.filtros[s.campo] = new Set();
+    s.valores = [...new Set(DADOS.map(r => r[s.campo]))].sort((a,b) => s.ordem==='faixa'
+      ? ORDEM_FAIXA.findIndex(f=>a.startsWith(f)) - ORDEM_FAIXA.findIndex(f=>b.startsWith(f)) : String(a).localeCompare(String(b),'pt'));
+    if (s.inicial==='ultimos') s.valores.slice(-5).forEach(v => pg.filtros[s.campo].add(v));  // como no print: várias datas marcadas
+  });
+  document.querySelector(`#${id} .slicers`).innerHTML = pg.slicers.map(s =>
+    `<div class="abs slicer" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px"><div class="rot">${s.rot}</div>
+     <div class="caixa" data-p="${id}" data-i="${s.idx}"><span>Todos</span>${seta}</div></div>`).join('');
+}
+document.querySelectorAll('.caixa').forEach(c => c.addEventListener('click', e => { e.stopPropagation(); abrirLista(c); }));
+const passa = (pg, r) => pg.slicers.every(s => !pg.filtros[s.campo].size || pg.filtros[s.campo].has(r[s.campo]));
+function rotulo(pg, s){ const sel = pg.filtros[s.campo]; if(!sel.size) return 'Todos';
+  if(sel.size===1){ const v=[...sel][0]; return s.data?fmtData(v):v; } return 'Seleções múltiplas'; }
+
+let listaAberta = null;
+function fecharLista(){ if(listaAberta){ listaAberta.remove(); listaAberta=null; } }
+document.addEventListener('click', e => { if(listaAberta && !listaAberta.contains(e.target)) fecharLista(); });
+function abrirLista(caixa){
+  const chave = caixa.dataset.p+caixa.dataset.i, ja = listaAberta && listaAberta.dataset.k===chave; fecharLista(); if(ja) return;
+  const pg = PAGINAS[caixa.dataset.p], s = pg.slicers[+caixa.dataset.i], sel = pg.filtros[s.campo];
+  const el = document.createElement('div'); el.className='lista'; el.dataset.k=chave;
+  const r = caixa.getBoundingClientRect(), p = palco.getBoundingClientRect();
+  el.style.left=((r.left-p.left)/escala)+'px'; el.style.top=((r.bottom-p.top)/escala+1)+'px'; el.style.width=(r.width/escala)+'px';
+  el.innerHTML = (s.valores.length>10?'<div class="busca"><input placeholder="Pesquisar"></div>':'')
+    + '<label><input type="checkbox" data-v="__todos"> Selecionar tudo</label>'
+    + s.valores.map(v => `<label><input type="checkbox" data-v="${v}"> ${s.data?fmtData(v):v}</label>`).join('');
+  palco.appendChild(el); listaAberta = el;
+  const sinc = () => el.querySelectorAll('input[type=checkbox]').forEach(i => i.checked = i.dataset.v==='__todos' ? !sel.size : sel.has(i.dataset.v));
+  sinc();
+  el.addEventListener('change', e => { const v=e.target.dataset.v; if(!v) return;
+    if(v==='__todos') sel.clear(); else e.target.checked ? sel.add(v) : sel.delete(v);
+    if(sel.size===s.valores.length) sel.clear(); sinc(); atualizar(); });
+  const b = el.querySelector('.busca input');
+  if(b) b.addEventListener('input', () => { const t=b.value.toLowerCase(); el.querySelectorAll('label').forEach(l => {
+    l.style.display = (l.querySelector('input').dataset.v==='__todos' || l.textContent.toLowerCase().includes(t)) ? '' : 'none'; }); });
+}
+
+// ---------- página 1: medidas DAX reproduzidas ----------
+function medidasRCS(rs){
+  const distintos = sts => new Set(rs.filter(r => sts.includes(r.status)).map(r => r.numero)).size;
+  const disparadas = rs.length;                                                  // Total Linhas
+  const enviadas  = distintos(['ENVIADO','ENTREGUE','LIDO','RESPONDIDO']);       // Total_ENVIADO
+  const entregues = distintos(['ENTREGUE','LIDO','RESPONDIDO']);                 // Total_ENTREGUE
+  const lidas     = distintos(['LIDO','RESPONDIDO']);                            // Total_LIDO
+  const respondidas = rs.filter(r => r.status==='RESPONDIDO').length;            // Total_RESPONDIDO
+  const respDist  = distintos(['RESPONDIDO']);                                   // Total_Msg_Respondidas
+  const div = (a,b) => b ? a/b : 0;
+  return {disparadas, enviadas, entregues, lidas, respondidas,
+          entrega: div(entregues,enviadas), leitura: div(lidas,entregues), resposta: div(respDist,lidas)};
+}
+const dica = document.getElementById('dica');
+function desenharFunil(m){
+  const svg = document.querySelector('#funil svg');
+  const etapas = [['Disparadas',m.disparadas],['Enviadas',m.enviadas],['Entregues',m.entregues],['Lidas',m.lidas],['Respondidas',m.respondidas]];
+  const x0=148, x1=1375, meio=(x0+x1)/2, larg=x1-x0, topo=237, alt=55, passo=61, max=Math.max(1,m.disparadas);
+  let s = `<text x="${meio}" y="${topo-49}" text-anchor="middle" fill="#E8ECF1" font-size="21">100%</text>
+    <path d="M${x0} ${topo-41}v-16M${x0} ${topo-33}H${x1}M${x1} ${topo-41}v-16" stroke="#C9CED6" stroke-width="1.2" fill="none" transform="translate(0,8)"/>`;
+  etapas.forEach(([n,v],i) => {
+    const w = Math.max(2, v/max*larg), y = topo+i*passo;
+    s += `<g class="et" data-i="${i}"><text x="9" y="${y+alt/2+8}" fill="#F2F4F7" font-size="23" letter-spacing=".4">${n}</text>
+      <rect x="${meio-w/2}" y="${y}" width="${w}" height="${alt}" fill="#E0B064"/>
+      <text x="${meio}" y="${y+alt/2+7}" text-anchor="middle" fill="#fff" font-size="21" letter-spacing="1">${v}</text></g>`;
+  });
+  const wl = Math.max(2, m.respondidas/max*larg), yb = topo+4*passo+alt+17;
+  s += `<path d="M${meio-wl/2} ${yb-12}v26M${meio-wl/2} ${yb}H${meio+wl/2}M${meio+wl/2} ${yb-12}v26" stroke="#C9CED6" stroke-width="1.2" fill="none"/>
+    <text x="${meio}" y="${yb+37}" text-anchor="middle" fill="#E8ECF1" font-size="21">${(m.respondidas/max*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>`;
+  svg.innerHTML = s;
+  svg.querySelectorAll('.et').forEach(g => {
+    const i=+g.dataset.i, [n,v]=etapas[i];
+    g.addEventListener('mousemove', e => { const p=palco.getBoundingClientRect();
+      dica.style.display='block'; dica.style.left=((e.clientX-p.left)/escala+16)+'px'; dica.style.top=((e.clientY-p.top)/escala+12)+'px';
+      dica.innerHTML = `<b>${n}</b>: ${v.toLocaleString('pt-BR')}<br>% da primeira etapa: ${pct(v/max)}`
+        + (i ? `<br>% da etapa anterior: ${pct(etapas[i-1][1] ? v/etapas[i-1][1] : 0)}` : ''); });
+    g.addEventListener('mouseleave', () => dica.style.display='none');
+  });
+}
+
+// ---------- página 2: tabela ----------
+const COLS = [
+  {k:'data',t:'Data Campanha',w:153,d:true},{k:'nome',t:'Nome Cooperado',w:520},{k:'contrato',t:'Contrato',w:106},{k:'numero',t:'Telefone',w:129},
+  {k:'coop',t:'Cooperativa',w:120},{k:'faixa',t:'Faixa de atraso',w:149},{k:'fase',t:'Fase',w:75},{k:'situacao',t:'Situação',w:88},
+  {k:'status',t:'Status',w:148},{k:'tipo',t:'Tipo Interação',w:138},{k:'mensagem',t:'Interação',w:187},{k:'hora',t:'Hora interação',w:177}];
+let ordem = {col:'mensagem', asc:true};
+const tabela = document.querySelector('#tabela table');
+tabela.querySelector('colgroup').innerHTML = COLS.map(c => `<col style="width:${c.w}px">`).join('');
+function desenharTabela(rs){
+  tabela.tHead.innerHTML = '<tr>'+COLS.map(c => `<th data-k="${c.k}" style="position:sticky">${c.t}<span class="seta">${ordem.col===c.k?(ordem.asc?'▲':'▼'):''}</span></th>`).join('')+'</tr>';
+  tabela.tHead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+    ordem = {col:th.dataset.k, asc: ordem.col===th.dataset.k ? !ordem.asc : true}; atualizar(); }));
+  const ord = [...rs].sort((a,b) => { const c = String(a[ordem.col]).localeCompare(String(b[ordem.col]),'pt')
+      || a.data.localeCompare(b.data) || a.nome.localeCompare(b.nome,'pt'); return ordem.asc ? c : -c; });
+  const max = 400;  // a tabela carrega por partes, como no Power BI
+  tabela.tBodies[0].innerHTML = ord.slice(0, max).map(r => '<tr>'+COLS.map(c => `<td>${c.d?fmtData(r[c.k]):r[c.k]}</td>`).join('')+'</tr>').join('');
+  tabela.dataset.total = ord.length; tabela.dataset.mostrando = Math.min(max, ord.length); tabela._ord = ord;
+}
+document.querySelector('#tabela .rolo').addEventListener('scroll', e => {
+  const el = e.target, n = +tabela.dataset.mostrando;
+  if (el.scrollTop + el.clientHeight > el.scrollHeight - 200 && n < +tabela.dataset.total) {
+    const mais = tabela._ord.slice(n, n+400);
+    tabela.tBodies[0].insertAdjacentHTML('beforeend', mais.map(r => '<tr>'+COLS.map(c => `<td>${c.d?fmtData(r[c.k]):r[c.k]}</td>`).join('')+'</tr>').join(''));
+    tabela.dataset.mostrando = n + mais.length;
+  }
+});
+
+// ---------- atualização ----------
+function atualizar(){
+  for (const [id,pg] of Object.entries(PAGINAS)) pg.slicers.forEach(s => {
+    const c = document.querySelector(`.caixa[data-p="${id}"][data-i="${s.idx}"]`); c.firstElementChild.textContent = rotulo(pg,s);
+    c.classList.toggle('ativo', pg.filtros[s.campo].size>0); });
+  const m = medidasRCS(DADOS.filter(r => passa(PAGINAS.pg1, r)));
+  document.getElementById('k1').textContent = pct(m.entrega);
+  document.getElementById('k2').textContent = pct(m.leitura);
+  document.getElementById('k3').textContent = pct(m.resposta);
+  desenharFunil(m);
+  desenharTabela(DADOS.filter(r => passa(PAGINAS.pg2, r)));
+}
+
+// ---------- abas e escala ----------
+const abas = document.getElementById('abas');
+document.querySelectorAll('.pagina').forEach((p,i) => {
+  const b = document.createElement('button'); b.textContent = p.dataset.nome; if(!i) b.classList.add('ativa');
+  b.addEventListener('click', () => { fecharLista(); document.querySelectorAll('.pagina').forEach(x => x.classList.toggle('ativa', x===p));
+    abas.querySelectorAll('button').forEach(x => x.classList.toggle('ativa', x===b)); history.replaceState(null,'','#'+p.id); });
+  abas.insertBefore(b, abas.querySelector('.nota'));
+});
+if (location.hash==='#pg2') abas.querySelectorAll('button')[1].click();
+const palco = document.getElementById('palco'); let escala = 1;
+function ajustar(){ escala = Math.min(innerWidth/1920, innerHeight/1124);
+  palco.style.transform=`scale(${escala})`; palco.style.left=((innerWidth-1920*escala)/2)+'px'; palco.style.top=((innerHeight-1124*escala)/2)+'px'; }
+addEventListener('resize', () => { fecharLista(); ajustar(); });
+ajustar(); atualizar();
+</script>
+</body>
+</html>
